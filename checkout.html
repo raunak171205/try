@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - ABC Bags</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Additional inline styles for better UI */
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .back-btn {
+            background: none;
+            border: 1px solid #ddd;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .back-btn:hover {
+            background: #f5f5f5;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+        
+        .field-error {
+            border-color: #ff4444 !important;
+        }
+        
+        .error-message {
+            color: #ff4444;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .required::after {
+            content: "*";
+            color: #ff4444;
+            margin-left: 4px;
+        }
+        
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+        }
+        
+        .total {
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding-top: 1rem;
+            border-top: 2px solid #eee;
+            margin-top: 1rem;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item-details {
+            flex: 1;
+        }
+        
+        .cart-item-price {
+            font-weight: bold;
+            min-width: 100px;
+            text-align: right;
+        }
+        
+        .sub-price {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Auth Required Modal */
+        .auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .auth-modal.active {
+            display: flex;
+        }
+        
+        .auth-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .auth-content i {
+            font-size: 3rem;
+            color: #ff4444;
+            margin-bottom: 1rem;
+        }
+        
+        .auth-content h2 {
+            margin-bottom: 1rem;
+        }
+        
+        .auth-content p {
+            margin-bottom: 1.5rem;
+            color: #666;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        .btn-outline {
+            background: white;
+            border: 1px solid #007bff;
+            color: #007bff;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-outline:hover {
+            background: #f0f7ff;
+        }
+
+        /* User info in header */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-greeting {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: 1px solid #ddd;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .logout-btn:hover {
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Required Modal -->
+    <div id="authModal" class="auth-modal">
+        <div class="auth-content">
+            <i class="fas fa-lock"></i>
+            <h2>Login Required</h2>
+            <p>Please login to continue with your shopping and checkout.</p>
+            <div class="auth-buttons">
+                <button onclick="redirectToLogin()" class="btn">Login Now</button>
+                <button onclick="redirectToSignup()" class="btn-outline">Sign Up</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h1>ABC Bags</h1>
+            </div>
+            <div class="user-info" id="userInfo">
+                <!-- User info will be loaded here -->
+            </div>
+        </nav>
+    </header>
+
+    <main class="product-detail">
+        <!-- 4-Click Checkout Steps -->
+        <div class="checkout-steps">
+            <div class="step step-1 active">1. Cart Review</div>
+            <div class="step step-2">2. Customer Info</div>
+            <div class="step step-3">3. Shipping</div>
+            <div class="step step-4">4. Payment</div>
+        </div>
+
+        <!-- Step 1: Cart Review -->
+        <div id="step1" class="checkout-step active">
+            <div class="step-header">
+                <h2>Your Cart</h2>
+            </div>
+            <div id="cart-items">
+                <!-- Cart items will be loaded here -->
+            </div>
+            <div class="button-group">
+                <button onclick="continueShopping()" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Continue Shopping
+                </button>
+                <button onclick="checkAuthAndProceed(1, 2)" class="btn" id="proceedToCustomerBtn">
+                    Proceed to Customer Info <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Customer Info -->
+        <div id="step2" class="checkout-step" style="display: none;">
+            <div class="step-header">
+                <button onclick="goToPreviousStep(2, 1)" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Cart
+                </button>
+                <h2>Customer Information</h2>
+            </div>
+            <form class="customer-form" id="customerForm">
+                <div class="option-group">
+                    <label class="required">Full Name</label>
+                    <input type="text" id="name" placeholder="Enter your full name" required>
+                    <div class="error-message" id="nameError">Please enter your full name</div>
+                </div>
+                <div class="option-group">
+                    <label class="required">Email</label>
+                    <input type="email" id="email" placeholder="your@email.com" required>
+                    <div class="error-message" id="emailError">Please enter a valid email address</div>
+                </div>
+                <div class="option-group">
+                    <label class="required">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+                    <div class="error-message" id="phoneError">Please enter a valid 10-digit phone number</div>
+                </div>
+                <div class="button-group">
+                    <button type="button" onclick="goToPreviousStep(2, 1)" class="back-btn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button type="button" onclick="validateAndProceed(2, 3)" class="btn">
+                        Proceed to Shipping <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Step 3: Shipping -->
+        <div id="step3" class="checkout-step" style="display: none;">
+            <div class="step-header">
+                <button onclick="goToPreviousStep(3, 2)" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Customer Info
+                </button>
+                <h2>Shipping Address</h2>
+            </div>
+            <form class="shipping-form" id="shippingForm">
+                <div class="option-group">
+                    <label class="required">Address</label>
+                    <textarea id="address" rows="4" placeholder="Street address, apartment, suite, etc." required></textarea>
+                    <div class="error-message" id="addressError">Please enter your address</div>
+                </div>
+                <div class="option-group">
+                    <label class="required">City</label>
+                    <input type="text" id="city" placeholder="Enter your city" required>
+                    <div class="error-message" id="cityError">Please enter your city</div>
+                </div>
+                <div class="option-group">
+                    <label class="required">Pincode</label>
+                    <input type="text" id="pincode" placeholder="6-digit pincode" pattern="[0-9]{6}" required>
+                    <div class="error-message" id="pincodeError">Please enter a valid 6-digit pincode</div>
+                </div>
+                <div class="button-group">
+                    <button type="button" onclick="goToPreviousStep(3, 2)" class="back-btn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button type="button" onclick="validateAndProceed(3, 4)" class="btn">
+                        Proceed to Payment <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Step 4: Payment -->
+        <div id="step4" class="checkout-step" style="display: none;">
+            <div class="step-header">
+                <button onclick="goToPreviousStep(4, 3)" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Shipping
+                </button>
+                <h2>Payment</h2>
+            </div>
+            
+            <div class="price-summary">
+                <h3>Order Summary</h3>
+                <div id="payment-summary">
+                    <!-- Order summary will be loaded here -->
+                </div>
+                <div class="total">
+                    <span>Total Amount:</span>
+                    <span id="total-amount">₹0.00</span>
+                </div>
+            </div>
+            
+            <div class="payment-options">
+                <h3>Choose Payment Method</h3>
+                <div class="option-group">
+                    <label>
+                        <input type="radio" name="payment" value="card" checked> 
+                        <i class="fas fa-credit-card"></i> Credit/Debit Card
+                    </label>
+                </div>
+                <div class="option-group">
+                    <label>
+                        <input type="radio" name="payment" value="upi"> 
+                        <i class="fas fa-mobile-alt"></i> UPI
+                    </label>
+                </div>
+                <div class="option-group">
+                    <label>
+                        <input type="radio" name="payment" value="cod"> 
+                        <i class="fas fa-truck"></i> Cash on Delivery
+                    </label>
+                </div>
+                
+                <div class="button-group">
+                    <button type="button" onclick="goToPreviousStep(4, 3)" class="back-btn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button onclick="processPayment()" class="btn btn-primary">
+                        <i class="fas fa-lock"></i> Pay Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        // ============ AUTHENTICATION FUNCTIONS ============
+        
+        // Check if user is logged in
+        function isUserLoggedIn() {
+            const currentUser = localStorage.getItem('currentUser');
+            return currentUser !== null;
+        }
+        
+        // Get current user
+        function getCurrentUser() {
+            const userJson = localStorage.getItem('currentUser');
+            return userJson ? JSON.parse(userJson) : null;
+        }
+        
+        // Check authentication and proceed
+        function checkAuthAndProceed(current, next) {
+            if (!isUserLoggedIn()) {
+                showAuthModal();
+                return false;
+            }
+            
+            // Auto-fill customer info if user is logged in
+            if (next === 2) {
+                const user = getCurrentUser();
+                if (user) {
+                    document.getElementById('name').value = user.name || '';
+                    document.getElementById('email').value = user.email || '';
+                    document.getElementById('phone').value = user.phone || '';
+                    
+                    // Auto-fill shipping info if available
+                    if (user.address) {
+                        document.getElementById('address').value = user.address || '';
+                        document.getElementById('city').value = user.city || '';
+                        document.getElementById('pincode').value = user.pincode || '';
+                    }
+                }
+            }
+            
+            goToNextStep(current, next);
+            return true;
+        }
+        
+        // Show authentication modal
+        function showAuthModal() {
+            document.getElementById('authModal').classList.add('active');
+            
+            // Save current cart state
+            sessionStorage.setItem('redirectAfterLogin', window.location.href);
+        }
+        
+        // Redirect to login page
+        function redirectToLogin() {
+            window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.href);
+        }
+        
+        // Redirect to signup page
+        function redirectToSignup() {
+            window.location.href = 'signup.html?redirect=' + encodeURIComponent(window.location.href);
+        }
+        
+        // Continue shopping
+        function continueShopping() {
+            window.location.href = 'products.html';
+        }
+        
+        // Logout function
+        function logout() {
+            localStorage.removeItem('currentUser');
+            updateUserInfo();
+            
+            // Redirect to home page
+            window.location.href = 'index.html';
+        }
+        
+        // Update user info in header
+        function updateUserInfo() {
+            const userInfoDiv = document.getElementById('userInfo');
+            
+            if (isUserLoggedIn()) {
+                const user = getCurrentUser();
+                userInfoDiv.innerHTML = `
+                    <span class="user-greeting">
+                        <i class="fas fa-user"></i> Hello, ${user.name || 'User'}
+                    </span>
+                    <button onclick="logout()" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                `;
+            } else {
+                userInfoDiv.innerHTML = `
+                    <button onclick="redirectToLogin()" class="btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    <button onclick="redirectToSignup()" class="btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                        Sign Up
+                    </button>
+                `;
+            }
+        }
+
+        // ============ CART FUNCTIONS ============
+        
+        // Load cart items and calculate rates correctly
+        function loadCartItems() {
+            // Check if cart is accessible (only for logged in users)
+            if (!isUserLoggedIn()) {
+                const cartContainer = document.getElementById('cart-items');
+                cartContainer.innerHTML = `
+                    <div style="text-align: center; padding: 3rem;">
+                        <i class="fas fa-lock" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <h3>Please login to view your cart</h3>
+                        <p style="margin: 1rem 0; color: #666;">You need to be logged in to proceed with checkout.</p>
+                        <button onclick="redirectToLogin()" class="btn" style="margin-top: 1rem;">
+                            <i class="fas fa-sign-in-alt"></i> Login Now
+                        </button>
+                    </div>
+                `;
+                document.getElementById('proceedToCustomerBtn').disabled = true;
+                document.getElementById('total-amount').textContent = '₹0.00';
+                return;
+            }
+            
+            // Get cart for logged in user
+            const user = getCurrentUser();
+            const cartKey = user ? `cart_${user.email}` : 'cart';
+            const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
+            
+            const cartContainer = document.getElementById('cart-items');
+            const paymentSummary = document.getElementById('payment-summary');
+            let subtotal = 0;
+            
+            cartContainer.innerHTML = '';
+            paymentSummary.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartContainer.innerHTML = '<p style="text-align: center; padding: 2rem;">Your cart is empty. <a href="products.html">Continue shopping</a></p>';
+                document.getElementById('proceedToCustomerBtn').disabled = true;
+                document.getElementById('total-amount').textContent = '₹0.00';
+                return;
+            }
+            
+            cart.forEach((item, index) => {
+                // Ensure price is a number
+                const price = parseFloat(item.price) || 0;
+                const quantity = parseInt(item.quantity) || 1;
+                const itemTotal = price * quantity;
+                subtotal += itemTotal;
+                
+                cartContainer.innerHTML += `
+                    <div class="cart-item">
+                        <div class="cart-item-details">
+                            <h4>${item.name || 'Product'}</h4>
+                            <p class="sub-price">₹${price.toFixed(2)} × ${quantity}</p>
+                        </div>
+                        <div class="cart-item-price">
+                            ₹${itemTotal.toFixed(2)}
+                        </div>
+                    </div>
+                `;
+                
+                paymentSummary.innerHTML += `
+                    <div class="price-item">
+                        <span>${item.name || 'Product'} x${quantity}</span>
+                        <span>₹${itemTotal.toFixed(2)}</span>
+                    </div>
+                `;
+            });
+            
+            // Calculate shipping (free over ₹500, else ₹50)
+            const shipping = subtotal > 500 ? 0 : 50;
+            const tax = subtotal * 0.18; // 18% GST
+            const total = subtotal + shipping + tax;
+            
+            // Add shipping and tax to payment summary
+            paymentSummary.innerHTML += `
+                <div class="price-item">
+                    <span>Subtotal</span>
+                    <span>₹${subtotal.toFixed(2)}</span>
+                </div>
+                <div class="price-item">
+                    <span>Shipping</span>
+                    <span>${shipping === 0 ? 'Free' : '₹' + shipping.toFixed(2)}</span>
+                </div>
+                <div class="price-item">
+                    <span>GST (18%)</span>
+                    <span>₹${tax.toFixed(2)}</span>
+                </div>
+            `;
+            
+            document.getElementById('total-amount').textContent = `₹${total.toFixed(2)}`;
+            document.getElementById('proceedToCustomerBtn').disabled = false;
+        }
+        
+        // ============ VALIDATION FUNCTIONS ============
+        
+        // Validate form fields
+        function validateForm(step) {
+            let isValid = true;
+            
+            if (step === 2) {
+                // Validate customer info
+                const name = document.getElementById('name');
+                const email = document.getElementById('email');
+                const phone = document.getElementById('phone');
+                
+                // Name validation
+                if (!name.value.trim()) {
+                    name.classList.add('field-error');
+                    document.getElementById('nameError').classList.add('show');
+                    isValid = false;
+                } else {
+                    name.classList.remove('field-error');
+                    document.getElementById('nameError').classList.remove('show');
+                }
+                
+                // Email validation
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!email.value.trim() || !emailRegex.test(email.value)) {
+                    email.classList.add('field-error');
+                    document.getElementById('emailError').classList.add('show');
+                    isValid = false;
+                } else {
+                    email.classList.remove('field-error');
+                    document.getElementById('emailError').classList.remove('show');
+                }
+                
+                // Phone validation
+                const phoneRegex = /^[0-9]{10}$/;
+                if (!phone.value.trim() || !phoneRegex.test(phone.value)) {
+                    phone.classList.add('field-error');
+                    document.getElementById('phoneError').classList.add('show');
+                    isValid = false;
+                } else {
+                    phone.classList.remove('field-error');
+                    document.getElementById('phoneError').classList.remove('show');
+                }
+            }
+            
+            if (step === 3) {
+                // Validate shipping info
+                const address = document.getElementById('address');
+                const city = document.getElementById('city');
+                const pincode = document.getElementById('pincode');
+                
+                // Address validation
+                if (!address.value.trim()) {
+                    address.classList.add('field-error');
+                    document.getElementById('addressError').classList.add('show');
+                    isValid = false;
+                } else {
+                    address.classList.remove('field-error');
+                    document.getElementById('addressError').classList.remove('show');
+                }
+                
+                // City validation
+                if (!city.value.trim()) {
+                    city.classList.add('field-error');
+                    document.getElementById('cityError').classList.add('show');
+                    isValid = false;
+                } else {
+                    city.classList.remove('field-error');
+                    document.getElementById('cityError').classList.remove('show');
+                }
+                
+                // Pincode validation
+                const pincodeRegex = /^[0-9]{6}$/;
+                if (!pincode.value.trim() || !pincodeRegex.test(pincode.value)) {
+                    pincode.classList.add('field-error');
+                    document.getElementById('pincodeError').classList.add('show');
+                    isValid = false;
+                } else {
+                    pincode.classList.remove('field-error');
+                    document.getElementById('pincodeError').classList.remove('show');
+                }
+            }
+            
+            return isValid;
+        }
+        
+        // Validate and proceed to next step
+        function validateAndProceed(current, next) {
+            if (!isUserLoggedIn()) {
+                showAuthModal();
+                return;
+            }
+            
+            if (validateForm(current)) {
+                goToNextStep(current, next);
+            }
+        }
+        
+        // ============ NAVIGATION FUNCTIONS ============
+        
+        // Navigate to next step
+        function goToNextStep(current, next) {
+            document.getElementById(`step${current}`).style.display = 'none';
+            document.getElementById(`step${next}`).style.display = 'block';
+            
+            // Update step indicators
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.querySelector(`.step-${next}`).classList.add('active');
+            
+            if (next === 4) {
+                loadCartItems();
+            }
+        }
+        
+        // Navigate to previous step
+        function goToPreviousStep(current, previous) {
+            document.getElementById(`step${current}`).style.display = 'none';
+            document.getElementById(`step${previous}`).style.display = 'block';
+            
+            // Update step indicators
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+            });
+            document.querySelector(`.step-${previous}`).classList.add('active');
+        }
+        
+        // ============ PAYMENT FUNCTIONS ============
+        
+        // Process payment
+        function processPayment() {
+            // Check if user is logged in
+            if (!isUserLoggedIn()) {
+                showAuthModal();
+                return;
+            }
+            
+            // Validate all fields before payment
+            if (!validateForm(2) || !validateForm(3)) {
+                alert('Please complete all required fields correctly before proceeding to payment.');
+                return;
+            }
+            
+            const user = getCurrentUser();
+            const cartKey = user ? `cart_${user.email}` : 'cart';
+            const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
+            
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            // Calculate totals
+            let subtotal = 0;
+            cart.forEach(item => {
+                subtotal += (parseFloat(item.price) || 0) * (parseInt(item.quantity) || 1);
+            });
+            
+            const shipping = subtotal > 500 ? 0 : 50;
+            const tax = subtotal * 0.18;
+            const total = subtotal + shipping + tax;
+            
+            const orderData = {
+                orderId: 'ORD' + Date.now(),
+                userId: user.email,
+                userName: user.name,
+                cart: cart,
+                customer: {
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    address: document.getElementById('address').value,
+                    city: document.getElementById('city').value,
+                    pincode: document.getElementById('pincode').value
+                },
+                summary: {
+                    subtotal: subtotal,
+                    shipping: shipping,
+                    tax: tax,
+                    total: total
+                },
+                date: new Date().toISOString(),
+                paymentMethod: document.querySelector('input[name="payment"]:checked').value,
+                status: 'Confirmed'
+            };
+            
+            // Save to database (user-specific orders)
+            let ordersKey = `orders_${user.email}`;
+            let orders = JSON.parse(localStorage.getItem(ordersKey)) || [];
+            orders.push(orderData);
+            localStorage.setItem(ordersKey, JSON.stringify(orders));
+            
+            // Clear cart for this user
+            localStorage.setItem(cartKey, '[]');
+            
+            // Save user address for future use
+            user.address = document.getElementById('address').value;
+            user.city = document.getElementById('city').value;
+            user.pincode = document.getElementById('pincode').value;
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            
+            // Show success message
+            alert(`Payment successful! Your order ID is ${orderData.orderId}`);
+            
+            // Redirect to confirmation
+            window.location.href = 'confirmation.html?order=' + orderData.orderId;
+        }
+        
+        // ============ INITIALIZATION ============
+        
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update user info in header
+            updateUserInfo();
+            
+            // Check if user is logged in
+            if (!isUserLoggedIn()) {
+                // Show empty cart with login prompt
+                const cartContainer = document.getElementById('cart-items');
+                cartContainer.innerHTML = `
+                    <div style="text-align: center; padding: 3rem;">
+                        <i class="fas fa-lock" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                        <h3>Please login to view your cart</h3>
+                        <p style="margin: 1rem 0; color: #666;">You need to be logged in to proceed with checkout.</p>
+                        <button onclick="redirectToLogin()" class="btn" style="margin-top: 1rem;">
+                            <i class="fas fa-sign-in-alt"></i> Login Now
+                        </button>
+                    </div>
+                `;
+                document.getElementById('proceedToCustomerBtn').disabled = true;
+                document.getElementById('total-amount').textContent = '₹0.00';
+            } else {
+                // Load cart items for logged in user
+                loadCartItems();
+                
+                // Check if redirected from login
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('login') === 'success') {
+                    // Remove the query parameter
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+            }
+            
+            // Add input event listeners for real-time validation clearing
+            const inputs = document.querySelectorAll('input, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    this.classList.remove('field-error');
+                    const errorId = this.id + 'Error';
+                    const errorElement = document.getElementById(errorId);
+                    if (errorElement) {
+                        errorElement.classList.remove('show');
+                    }
+                });
+            });
+            
+            // Close modal when clicking outside
+            const modal = document.getElementById('authModal');
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

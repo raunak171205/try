@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - ABC Bags</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h1>ABC Bags</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="orders.html">My Orders</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="profile-container">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <span id="avatarLetter">U</span>
+                </div>
+                <h2 id="profileUsername">User</h2>
+                <p id="profileEmail">user@example.com</p>
+            </div>
+            
+            <div class="profile-info">
+                <h3>Account Information</h3>
+                <div class="info-item">
+                    <span class="info-label">Member Since:</span>
+                    <span id="memberSince">--</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Total Orders:</span>
+                    <span id="totalOrders">0</span>
+                </div>
+            </div>
+            
+            <div class="profile-actions">
+                <a href="orders.html" class="btn btn-profile">
+                    <i class="fas fa-shopping-bag"></i> View Orders
+                </a>
+                <button onclick="logout()" class="btn btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script src="auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            if (!isLoggedIn || !currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Display user info
+            document.getElementById('avatarLetter').textContent = 
+                currentUser.username.charAt(0).toUpperCase();
+            document.getElementById('profileUsername').textContent = currentUser.username;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            document.getElementById('memberSince').textContent = 
+                new Date(currentUser.createdAt).toLocaleDateString();
+            
+            // Count user's orders
+            const orders = JSON.parse(localStorage.getItem('orders')) || [];
+            const userOrders = orders.filter(order => 
+                order.customer && order.customer.email === currentUser.email
+            );
+            document.getElementById('totalOrders').textContent = userOrders.length;
+        });
+        
+        function logout() {
+            const auth = new Auth();
+            auth.logout();
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

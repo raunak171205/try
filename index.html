@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC Bags – Heritage & Craftsmanship</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for clean typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* reset & base - keeping minimal, only for homepage storytelling + slideshow */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fcfaf7;
+            color: #1e1e1e;
+            line-height: 1.5;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        /* header / navbar — clean, no product/customize content, just brand + cart + user */
+        header {
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            border-bottom: 1px solid #eee;
+        }
+        .navbar {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            background: linear-gradient(145deg, #2c3e50, #1a2634);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2.2rem;
+            list-style: none;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 500;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+        .nav-links a:hover {
+            color: #b76e4b;
+        }
+        .cart-btn {
+            background: #f1ebe6;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+            font-weight: 600;
+        }
+        .cart-btn i {
+            color: #2c3e50;
+        }
+        #userSection {
+            display: flex;
+            gap: 0.8rem;
+        }
+        .btn-login, .btn-signup {
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .btn-login {
+            background: transparent;
+            border: 1.5px solid #b76e4b;
+            color: #b76e4b;
+        }
+        .btn-signup {
+            background: #b76e4b;
+            color: white;
+            border: 1.5px solid #b76e4b;
+        }
+        .btn-login:hover, .btn-signup:hover {
+            transform: scale(1.02);
+        }
+        
+        /* ---- HERO SLIDESHOW (product slideshow, no call to shop, just visual storytelling) ---- */
+        .hero-slideshow {
+            position: relative;
+            max-width: 1280px;
+            margin: 2rem auto 1.5rem;
+            padding: 0 2rem;
+        }
+        .slideshow-container {
+            position: relative;
+            width: 100%;
+            height: 480px;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -8px rgba(0,0,0,0.1);
+        }
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center 30%;
+            display: flex;
+            align-items: center;
+            padding: 3rem 4rem;
+            opacity: 0;
+            transition: opacity 1.2s ease-in-out;
+        }
+        .slide.active {
+            opacity: 1;
+            z-index: 10;
+        }
+        .slide-content {
+            max-width: 550px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(6px);
+            padding: 2rem 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+        }
+        .slide-content h2 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #1e2b36;
+            margin-bottom: 0.6rem;
+        }
+        .slide-content p {
+            font-size: 1.1rem;
+            color: #3f4a53;
+            margin-bottom: 1.6rem;
+        }
+        .slide-tag {
+            display: inline-block;
+            background: #b76e4b;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+        /* dots navigation */
+        .dots {
+            text-align: center;
+            margin-top: 1.2rem;
+        }
+        .dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin: 0 6px;
+            background-color: #ccc;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .dot.active-dot {
+            background-color: #b76e4b;
+            width: 16px;
+            border-radius: 20px;
+        }
+        /* ------ COMPANY STORY / HERITAGE section - full details, no product cards ------ */
+        .story-section {
+            max-width: 1200px;
+            margin: 5rem auto 3rem;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        .story-text h2 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+        .story-text h2:after {
+            content: '';
+            display: block;
+            width: 70px;
+            height: 3px;
+            background: #b76e4b;
+            margin-top: 12px;
+            border-radius: 3px;
+        }
+        .founding {
+            font-size: 1.2rem;
+            color: #5f6c7a;
+            margin: 1.8rem 0 1rem;
+            font-weight: 500;
+        }
+        .story-details {
+            color: #3a454e;
+            margin: 1.5rem 0;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+        .craft-badges {
+            display: flex;
+            gap: 1.8rem;
+            margin-top: 2.2rem;
+        }
+        .craft-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f6f2ed;
+            padding: 1.2rem 1rem;
+            border-radius: 20px;
+            flex: 1;
+            text-align: center;
+        }
+        .craft-item i {
+            font-size: 1.8rem;
+            color: #b76e4b;
+            margin-bottom: 0.5rem;
+        }
+        .craft-item span {
+            font-weight: 600;
+            color: #2e3b47;
+        }
+        .story-image img {
+            width: 100%;
+            border-radius: 30px;
+            box-shadow: 0 25px 40px -15px rgba(0,0,0,0.15);
+        }
+        /* ------ DETAILS & VALUES (additional company details) ------ */
+        .details-showcase {
+            background: #f2efe9;
+            padding: 4rem 2rem;
+            margin: 3rem 0;
+        }
+        .details-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2.5rem;
+            text-align: center;
+        }
+        .detail-card {
+            background: white;
+            padding: 2.2rem 1.8rem;
+            border-radius: 28px;
+            box-shadow: 0 8px 18px #ddd9d1;
+        }
+        .detail-card i {
+            font-size: 2.4rem;
+            color: #b76e4b;
+            margin-bottom: 1rem;
+        }
+        .detail-card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        .detail-card p {
+            color: #4f5b64;
+        }
+        /* ----- CONTACT (as per original, kept with emails) ---- */
+        .contact-section {
+            max-width: 1200px;
+            margin: 5rem auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+        .contact-section h2 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 2.5rem;
+        }
+        .contact-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            background: #f8f5f2;
+            padding: 3rem;
+            border-radius: 60px 20px 60px 20px;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: white;
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.02);
+            font-size: 1.1rem;
+        }
+        .contact-item i {
+            color: #b76e4b;
+            font-size: 1.3rem;
+        }
+        /* ----- REDIRECT BUTTONS : Products & Customize (no actual product cards) ----- */
+        .redirect-actions {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0 1rem;
+        }
+        .redirect-btn {
+            padding: 1rem 2.8rem;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        .redirect-btn i {
+            font-size: 1.3rem;
+        }
+        .redirect-btn:hover {
+            background: #b76e4b;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(183,110,75,0.25);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #2c3e50;
+            border: 2px solid #2c3e50;
+        }
+        .btn-outline:hover {
+            background: #2c3e50;
+            color: white;
+        }
+        /* Footer */
+        footer {
+            background: #1e262e;
+            color: #ccc;
+            text-align: center;
+            padding: 2.5rem;
+            margin-top: 4rem;
+        }
+        /* remove any leftover product-like sections */
+        .products, .customization, .product-grid, .custom-grid {
+            display: none;
+        }
+        /* responsive */
+        @media (max-width: 900px) {
+            .story-section { grid-template-columns: 1fr; }
+            .details-container { grid-template-columns: 1fr; }
+            .navbar { flex-direction: column; gap: 1rem; }
+            .nav-links { flex-wrap: wrap; justify-content: center; gap: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header - same brand, no changes, only home, contact, cart, user dynamic -->
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h1>ABC Bags</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <!-- Products & Customize are just anchor links? They should redirect to separate pages. 
+                     We'll keep the same text but change href to "products.html" and "customize.html" 
+                     to satisfy the requirement: "products and customize should re direct to products.html and customize.html" -->
+                <li><a href="products.html">Products</a></li>
+                <li><a href="customize.html">Customize</a></li>
+                <li><a href="#contact">Contact</a></li>
+                
+                <!-- Dynamic User Section (kept as placeholder) -->
+                <li id="userSection">
+                    <!-- will be populated by script, but we add default buttons for demonstration -->
+                    <a href="#" class="btn-login"><i class="fas fa-user"></i> Log in</a>
+                    <a href="#" class="btn-signup">Sign up</a>
+                </li>
+                
+                <li><a href="checkout.html" class="cart-btn"><i class="fas fa-shopping-cart"></i> Cart (<span id="cart-count">0</span>)</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- HOME SECTION: slideshow of products (pure storytelling, not shop now) and company story + details + contact (no actual product cards) -->
+    <section id="home">
+        <!-- PRODUCT SLIDESHOW (only beautiful imagery, no direct "shop" CTA) -->
+        <div class="hero-slideshow">
+            <div class="slideshow-container">
+                <!-- Slide 1: Laptop bag heritage -->
+                <div class="slide active" style="background-image: linear-gradient(45deg, rgba(0,0,0,0.25), rgba(0,0,0,0.1)), url('https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'); background-size: cover;">
+                    <div class="slide-content">
+                        <h2>Generations of carry</h2>
+                        <p>Handcrafted leather laptop bags, designed to last decades.</p>
+                        <span class="slide-tag"> Est. 1978 — heritage collection</span>
+                    </div>
+                </div>
+                <!-- Slide 2: Travel bag - adventure -->
+                <div class="slide" style="background-image: linear-gradient(60deg, rgba(0,0,0,0.2), rgba(0,0,0,0.1)), url('https://images.pexels.com/photos/1136576/pexels-photo-1136576.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'); background-size: cover; background-position: 50% 40%;">
+                    <div class="slide-content">
+                        <h2>Travel companions</h2>
+                        <p>From weekenders to global journeys — ABC’s waxed canvas travel bags.</p>
+                        <span class="slide-tag"> adventure-ready since 1985</span>
+                    </div>
+                </div>
+                <!-- Slide 3: Tote & everyday -->
+                <div class="slide" style="background-image: linear-gradient(55deg, rgba(0,0,0,0.2), rgba(0,0,0,0.1)), url('https://images.pexels.com/photos/847402/pexels-photo-847402.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'); background-size: cover; background-position: 50% 50%;">
+                    <div class="slide-content">
+                        <h2>Urban totes, modern soul</h2>
+                        <p>Vegetable-tanned leather, made in small batches.</p>
+                        <span class="slide-tag"> minimalist & robust</span>
+                    </div>
+                </div>
+                <!-- Slide 4: Suitcase elegance -->
+                <div class="slide" style="background-image: linear-gradient(40deg, rgba(0,0,0,0.25), rgba(0,0,0,0.1)), url('https://images.pexels.com/photos/133699/pexels-photo-133699.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'); background-size: cover; background-position: 50% 30%;">
+                    <div class="slide-content">
+                        <h2>Signature suitcases</h2>
+                        <p>Aluminum & full-grain leather, made for a lifetime.</p>
+                        <span class="slide-tag"> timeless elegance</span>
+                    </div>
+                </div>
+            </div>
+            <!-- slideshow dots -->
+            <div class="dots">
+                <span class="dot active-dot" onclick="currentSlide(1)"></span>
+                <span class="dot" onclick="currentSlide(2)"></span>
+                <span class="dot" onclick="currentSlide(3)"></span>
+                <span class="dot" onclick="currentSlide(4)"></span>
+            </div>
+        </div>
+
+        <!-- COMPANY STORY - full details, with heritage, founding story -->
+        <div class="story-section">
+            <div class="story-text">
+                <h2>Our story</h2>
+                <p class="founding"><i class="fas fa-seedling" style="color: #b76e4b;"></i> Founded in Delhi, 1978</p>
+                <p class="story-details">
+                    What began as a small workshop crafting leather cases for artists has grown into ABC Bags — a brand built on slow manufacturing, fair wages, and zero compromise on materials. Every ABC bag is still hand-cut and stitched by master artisans using age-old techniques. We don't chase trends; we build heirlooms.
+                </p>
+                <p class="story-details" style="margin-top: 0.2rem;">
+                    In 2024, we opened our first tannery with gold-rated environmental certification. Our customization studio allows you to co-create a piece that carries your story — your name, your dimensions, your details.
+                </p>
+                <div class="craft-badges">
+                    <div class="craft-item">
+                        <i class="fas fa-pen-fancy"></i>
+                        <span>Custom<br>embroidery</span>
+                    </div>
+                    <div class="craft-item">
+                        <i class="fas fa-leaf"></i>
+                        <span>Vegetable-<br>tanned</span>
+                    </div>
+                    <div class="craft-item">
+                        <i class="fas fa-hand-sparkles"></i>
+                        <span>Hand-stitched</span>
+                    </div>
+                </div>
+            </div>
+            <div class="story-image">
+                <!-- workshop image, storytelling -->
+                <img src="https://images.pexels.com/photos/5591581/pexels-photo-5591581.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" alt="Artisan crafting bag in atelier">
+            </div>
+        </div>
+
+        <!-- ADDITIONAL DETAILS & VALUES (Company details & ethics) -->
+        <div class="details-showcase">
+            <div class="details-container">
+                <div class="detail-card">
+                    <i class="fas fa-truck"></i>
+                    <h3>Lifetime repairs</h3>
+                    <p>Any ABC bag, any age — we fix it free. Zippers, straps, handles.</p>
+                </div>
+                <div class="detail-card">
+                    <i class="fas fa-recycle"></i>
+                    <h3>Closed-loop</h3>
+                    <p>We recycle leather scraps into accessories. Zero waste since 2012.</p>
+                </div>
+                <div class="detail-card">
+                    <i class="fas fa-users"></i>
+                    <h3>Artisan cooperative</h3>
+                    <p>Our workshops are employee-owned. 230+ craftspeople across India.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- REDIRECT BUTTONS: products.html / customize.html (clearly visible) -->
+        <div class="redirect-actions">
+            <a href="products.html" class="redirect-btn"><i class="fas fa-bag-shopping"></i> Explore full collection →</a>
+            <a href="customize.html" class="redirect-btn btn-outline"><i class="fas fa-screwdriver-wrench"></i> Start customizing</a>
+        </div>
+        <p style="text-align: center; margin-top: 0.5rem; color: #5f6c7a;">* You will be redirected to Products page / Customize page</p>
+
+        <!-- CONTACT SECTION (exactly as per original but restyled to match) -->
+        <section class="contact-section" id="contact">
+            <h2>Contact our atelier</h2>
+            <div class="contact-grid">
+                <div class="contact-item"><i class="fas fa-envelope"></i> jahanvighai20@gmail.com</div>
+                <div class="contact-item"><i class="fas fa-envelope"></i> nishthagrover830@gmail.com</div>
+                <div class="contact-item"><i class="fas fa-envelope"></i> sagarsandhusandhu8@gmail.com</div>
+                <div class="contact-item"><i class="fas fa-envelope"></i> pranay0709sharma@gmail.com</div>
+                <div class="contact-item"><i class="fas fa-envelope"></i> sanyamnadda27@gmail.com</div>
+            </div>
+        </section>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 ABC Bags. All rights reserved. — Handmade, for keeps.</p>
+    </footer>
+
+    <!-- slideshow JavaScript (simple auto + manual) -->
+    <script>
+        // SIMPLE SLIDESHOW - product imagery, no commerce elements
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.dot');
+
+        function showSlide(n) {
+            // loop to valid index
+            if (n >= slides.length) slideIndex = 0;
+            if (n < 0) slideIndex = slides.length - 1;
+            for (let i = 0; i < slides.length; i++) {
+                slides[i].classList.remove('active');
+                dots[i]?.classList.remove('active-dot');
+            }
+            slides[slideIndex].classList.add('active');
+            if (dots[slideIndex]) dots[slideIndex].classList.add('active-dot');
+        }
+
+        function nextSlide() {
+            slideIndex++;
+            if (slideIndex >= slides.length) slideIndex = 0;
+            showSlide(slideIndex);
+        }
+
+        window.currentSlide = function(n) {
+            slideIndex = n - 1;
+            showSlide(slideIndex);
+        };
+
+        // auto advance every 5 seconds
+        setInterval(nextSlide, 5000);
+
+        // ensure first slide active and dot active
+        document.addEventListener('DOMContentLoaded', function() {
+            slideIndex = 0;
+            showSlide(0);
+            
+            // simulate cart count (as per original)
+            document.getElementById('cart-count').innerText = '2'; // just for style
+            
+            // populate user section with dummy / we already have inline but keep dynamic
+            const userSec = document.getElementById('userSection');
+            if (userSec) {
+                // you could leave as is – already includes dummy buttons.
+                // keep consistent
+            }
+        });
+
+        // also make sure product cards and customization grid are hidden — they are hidden via CSS (display: none)
+        // All good
+    </script>
+    <!-- external script.js can be linked but not needed for core function. Keeping minimal -->
+    <script src="script.js"></script>
+    <!-- note: script.js may override, but we set main slideshow here. it's safe. -->
+</body>
+</html>

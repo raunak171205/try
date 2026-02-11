@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC Bags · all collections</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter + Playfair Display for accents -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Playfair+Display:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fcfaf7;
+            color: #1e2e2e;
+            line-height: 1.5;
+        }
+        /* --- header (consistent with brand) --- */
+        header {
+            background: #ffffff;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.02);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            border-bottom: 1px solid #ebe4dc;
+        }
+        .navbar {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(145deg, #264653, #1d3b3f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #2e4c4f;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: #b3684b;
+        }
+        .cart-btn {
+            background: #f1ede8;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .btn-login, .btn-signup {
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .btn-login {
+            background: transparent;
+            border: 1.5px solid #b3684b;
+            color: #b3684b;
+        }
+        .btn-signup {
+            background: #b3684b;
+            color: white;
+            border: 1.5px solid #b3684b;
+        }
+        
+        /* --- products hero (minimal, elegant) --- */
+        .products-hero {
+            background: linear-gradient(115deg, #f2eee9 0%, #fdf9f5 100%);
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid #e9dfd6;
+        }
+        .products-hero h2 {
+            font-size: 3rem;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+            color: #264653;
+            letter-spacing: -0.01em;
+        }
+        .products-hero p {
+            font-size: 1.2rem;
+            color: #4f6b6d;
+            max-width: 700px;
+            margin: 0.8rem auto 0;
+        }
+
+        /* --- filter bar (attractive and easy) --- */
+        .filter-bar {
+            max-width: 1280px;
+            margin: 2.5rem auto 1.5rem;
+            padding: 0 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .filter-group {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .filter-chip {
+            background: white;
+            border: 1px solid #dcd3cb;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #2c4c4e;
+            transition: all 0.15s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .filter-chip i {
+            color: #8f7a6b;
+            font-size: 0.9rem;
+        }
+        .filter-chip.active {
+            background: #264653;
+            color: white;
+            border-color: #264653;
+        }
+        .filter-chip.active i {
+            color: white;
+        }
+        .filter-chip:hover {
+            background: #f3ede8;
+        }
+        .sort-select {
+            background: white;
+            border: 1px solid #dcd3cb;
+            padding: 0.6rem 1.8rem;
+            border-radius: 50px;
+            font-weight: 500;
+            color: #2c4c4e;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        /* --- PRODUCT GRID — rich, detailed, attractive --- */
+        .product-grid {
+            max-width: 1400px;
+            margin: 1.8rem auto 4rem;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2.2rem;
+        }
+        .product-card {
+            background: white;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 6px 22px rgba(0,0,0,0.02);
+            transition: all 0.25s ease;
+            border: 1px solid #f1e8e0;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 22px 35px rgba(127, 93, 73, 0.08);
+            border-color: #dbbcad;
+        }
+        .product-image {
+            height: 260px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-start;
+            padding: 1rem;
+        }
+        .product-tag {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(2px);
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: #264653;
+            border: 1px solid #fff;
+        }
+        .product-info {
+            padding: 1.6rem 1.6rem 1.8rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .product-category {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #9b7e70;
+            margin-bottom: 0.3rem;
+        }
+        .product-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1e3a3c;
+            margin-bottom: 0.4rem;
+            line-height: 1.2;
+        }
+        .product-desc {
+            color: #5e7173;
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+        .product-feature {
+            background: #f8f3ef;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #3b5c5e;
+            display: inline-block;
+        }
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 0.6rem;
+            margin: 0.9rem 0 1.2rem;
+        }
+        .current-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1d3537;
+        }
+        .base-price {
+            font-size: 0.95rem;
+            color: #8b7a71;
+            text-decoration: line-through;
+        }
+        .btn-product {
+            background: transparent;
+            border: 2px solid #b3684b;
+            color: #b3684b;
+            padding: 0.8rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.7rem;
+            transition: 0.18s;
+            margin-top: auto;
+            text-decoration: none;
+        }
+        .btn-product i {
+            transition: 0.18s;
+        }
+        .btn-product:hover {
+            background: #b3684b;
+            color: white;
+        }
+        .btn-product:hover i {
+            color: white;
+        }
+        /* --- limited edition banner / callout --- */
+        .limited-banner {
+            max-width: 1400px;
+            margin: 1rem auto 0;
+            padding: 0 2rem;
+        }
+        .leather-banner {
+            background: linear-gradient(105deg, #352f2b 0%, #463e39 100%);
+            border-radius: 40px;
+            padding: 2.8rem 3rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .banner-text h3 {
+            font-size: 2rem;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 0.4rem;
+        }
+        .banner-text p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        .banner-btn {
+            background: white;
+            color: #2e3e3f;
+            padding: 0.9rem 2.4rem;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .banner-btn:hover {
+            background: #f0e3db;
+        }
+        /* --- footer --- */
+        footer {
+            background: #1e2e30;
+            color: #ccc;
+            text-align: center;
+            padding: 2.2rem;
+            margin-top: 3.5rem;
+        }
+        @media (max-width: 750px) {
+            .navbar { flex-direction: column; gap: 1rem; }
+            .filter-bar { flex-direction: column; align-items: flex-start; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h1>ABC Bags</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html" class="active">Products</a></li>
+                <li><a href="customize.html">Customize</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+                <li id="userSection">
+                    <a href="#" class="btn-login"><i class="fas fa-user"></i> Log in</a>
+                    <a href="#" class="btn-signup">Sign up</a>
+                </li>
+                <li><a href="checkout.html" class="cart-btn"><i class="fas fa-shopping-cart"></i> Cart (<span id="cart-count">2</span>)</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- PRODUCTS HERO - evocative, simple -->
+    <div class="products-hero">
+        <h2>timeless utility</h2>
+        <p>everyday companions, built to carry your story. each bag fully customizable.</p>
+    </div>
+
+    <!-- FILTER SECTION (makes it feel rich and curated) -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <span class="filter-chip active"><i class="fas fa-bag-shopping"></i> all bags</span>
+            <span class="filter-chip"><i class="fas fa-laptop"></i> laptop</span>
+            <span class="filter-chip"><i class="fas fa-suitcase-rolling"></i> travel</span>
+            <span class="filter-chip"><i class="fas fa-shopping-bag"></i> tote</span>
+            <span class="filter-chip"><i class="fas fa-briefcase"></i> suitcase</span>
+            <span class="filter-chip"><i class="fas fa-tshirt"></i> weekenders</span>
+        </div>
+        <div class="sort-select">
+            <i class="fas fa-arrow-down-wide-short"></i> price: low to high
+        </div>
+    </div>
+
+    <!-- PRODUCT GRID — very detailed, each card unique, attractive, with multiple options and customization callouts. All bag types appear -->
+    <div class="product-grid">
+        <!-- 1. Laptop bag premium -->
+        <div class="product-card">
+            <div class="product-image" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'); background-size: cover;">
+                <span class="product-tag"><i class="fas fa-star"></i> bestseller</span>
+            </div>
+            <div class="product-info">
+                <span class="product-category">laptop bags</span>
+                <h3 class="product-title">canvas work roll</h3>
+                <div class="product-desc">
+                    <span class="product-feature">15" laptop</span>
+                    <span class="product-feature">waxed canvas</span>
+                    <span class="product-feature">leather trim</span>
+                </div>
+                <p style="color: #4e6b6d; font-size: 0.9rem; margin-bottom: 0.5rem;">padded sleeve, quick-access pocket, customizable.</p>
+                <div class="price-row">
+                    <span class="current-price">₹1,890</span>
+                    <span class="base-price">₹2,400</span>
+                </div>
+                <a href="customize.html?bag=laptop" class="btn-product"><i class="fas fa-pen-ruler"></i> customize →</a>
+            </div>
+        </div>
+        <!-- 2. Travel duffle · heritage -->
+        <div class="product-card">
+            <div class="product-image" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://images.pexels.com/photos/1136576/pexels-photo-1136576.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');">
+                <span class="product-tag"><i class="fas fa-leaf"></i> eco-wax</span>
+            </div>
+            <div class="product-info">
+                <span class="product-category">travel bags</span>
+                <h3 class="product-title">nomad duffle 45L</h3>
+                <div class="product-desc">
+                    <span class="product-feature">water resistant</span>
+                    <span class="product-feature">shoulder strap</span>
+                    <span class="product-feature">shoe pocket</span>
+                </div>
+                <p style="color: #4e6b6d; font-size: 0.9rem;">expandable to 55L · removable padded liner</p>
+                <div class="price-row">
+                    <span class="current-price">₹3,450</span>
+                    <span class="base-price">₹3,990</span>
+                </div>
+                <a href="customize.html?bag=travel" class="btn-product"><i class="fas fa-pen-ruler"></i> customize →</a>
+            </div>
+        </div>
+        <!-- 3. Tote bag - everyday luxe -->
+        <div class="product-card">
+            <div class="product-image" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://images.pexels.com/photos/847402/pexels-photo-847402.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');">
+                <span class="product-tag">vegan leather</span>
+            </div>
+            <div class="product-info">
+                <span class="product-category">tote bags</span>
+                <h3 class="product-title">studio tote</h3>
+                <div class="product-desc">
+                    <span class="product-feature">fits 14" laptop</span>
+                    <span class="product-feature">magnetic closure</span>
+                    <span class="product-feature">inner organizer</span>
+                </div>
+                <p style="color: #4e6b6d; font-size: 0.9rem;">apple leather / cactus leather option</p>
+                <div class="price-row">
+                    <span class="current-price">₹2,290</span>
+                    <span class="base-price">₹2,590</span>
+                </div>
+                <a href="customize.html?bag=tote" class="btn-product"><i class="fas fa-pen-ruler"></i> customize →</a>
+            </div>
+        </div>
+        <!-- 4. Suitcase · polycarbonate + customization -->
+        <div class="product-card">
+            <div class="product-image" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://images.pexels.com/photos/133699/pexels-photo-133699.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');">
+                <span class="product-tag"><i class="fas fa-shield"></i> scratch resistant</span>
+            </div>
+            <div class="product-info">
+                <span class="product-category">suitcases</span>
+                <h3 class="product-title">airway spinner 24"</h3>
+                <div class="product-desc">
+                    <span class="product-feature">TSA lock</span>
+                    <span class="product-feature">double wheels</span>
+                    <span class="product-feature">expandable</span>
+                </div>
+                <p style="color: #4e6b6d;">custom interior divider & monogram plate</p>
+                <div class="price-row">
+                    <span class="current-price">₹5,990</span>
+                    <span class="base-price">₹6,900</span>
+                </div>
+                <a href="customize.html?bag=suitcase" class="btn-product"><i class="fas fa-pen-ruler"></i> customize →</a>
+            </div>
+        </div>
+        <!-- 5. Laptop Bag · lightweight (second laptop) -->
+        <div class="product-card">
+            <div class="product-image" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.05), rgba(0,0,0,0.05)), url('https://images.pexels.com/photos/4498151/pexels-photo-4498151.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');">
+                <span class="product-tag">new</span>
+            </div>
+            <div class="product-info">
+                <span class="product-category">laptop sleeves</span>
+                <h3 class="product-title">feather sleeve 13"</h3>
+                <div class="product-desc">
+                    <span class="product-feature">felt lining</span>
+                    <span class="product-feature">ultra slim</span>
+                    <span class="product-feature">handle</span>
+                </div>
+                <p style="color: #4e6b6d;">custom embroidery on front</p>
+                <div class="price-row">
+                    <span class="current-price">₹1,190</span>
+                    <span class="base-price">₹1,490</span>
+                </div>
+                <a href="customize.html?bag=laptop-sleeve" class="btn-product"><i class="fas fa-pen-ruler"></i> customize</a>
+            </div>
+        </div>
+        <!-- 6. Travel bag · weekender -->
+        <div class="product-card">
+            <div class="product-image" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://images.pexels.com/photos/3943881/pexels-photo-3943881.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');">
+                <span class="product-tag">limited</span>
+            </div>
+            <div class="product-info">
+                <span class="product-category">weekender</span>
+                <h3 class="product-title">sea salt canvas</h3>
+                <div class="product-desc">
+                    <span class="product-feature">35L</span>
+                    <span class="product-feature">marine-grade</span>
+                    <span class="product-feature">zip pocket</span>
+                </div>
+                <p style="color: #4e6b6d;">detachable wet pack included</p>
+                <div class="price-row">
+                    <span class="current-price">₹3,990</span>
+                    <span class="base-price">₹4,500</span>
+                </div>
+                <a href="customize.html?bag=weekender" class="btn-product"><i class="fas fa-pen-ruler"></i> customize →</a>
+            </div>
+        </div>
+        <!-- 7. Tote · minimalist work tote -->
+        <div class="product-card">
+            <div class="product-image" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://images.pexels.com/photos/6347888/pexels-photo-6347888.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');">
+                <span class="product-tag">organic cotton</span>
+            </div>
+            <div class="product-info">
+                <span class="product-category">tote</span>
+                <h3 class="product-title">market shopper</h3>
+                <div class="product-desc">
+                    <span class="product-feature">recycled canvas</span>
+                    <span class="product-feature">inner pocket</span>
+                </div>
+                <p style="color: #4e6b6d;">custom print zone (front/back)</p>
+                <div class="price-row">
+                    <span class="current-price">₹1,490</span>
+                    <span class="base-price">₹1,690</span>
+                </div>
+                <a href="customize.html?bag=tote" class="btn-product"><i class="fas fa-pen-ruler"></i> customize</a>
+            </div>
+        </div>
+        <!-- 8. Suitcase · cabin spinner -->
+        <div class="product-card">
+            <div class="product-image" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://images.pexels.com/photos/4019754/pexels-photo-4019754.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');">
+                <span class="product-tag">carry-on</span>
+            </div>
+            <div class="product-info">
+                <span class="product-category">suitcase</span>
+                <h3 class="product-title">compact cabin 20"</h3>
+                <div class="product-desc">
+                    <span class="product-feature">front laptop</span>
+                    <span class="product-feature">USB port</span>
+                </div>
+                <p style="color: #4e6b6d;">custom monogram & interior colour</p>
+                <div class="price-row">
+                    <span class="current-price">₹4,890</span>
+                    <span class="base-price">₹5,400</span>
+                </div>
+                <a href="customize.html?bag=suitcase" class="btn-product"><i class="fas fa-pen-ruler"></i> customize →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIMITED / SEASONAL COLLECTION - banner to highlight customization -->
+    <div class="limited-banner">
+        <div class="leather-banner">
+            <div class="banner-text">
+                <h3>bespoke atelier</h3>
+                <p>full-grain leather, hand-stitched — made to your sketch. starting ₹3,200</p>
+            </div>
+            <a href="customize.html" class="banner-btn"><i class="fas fa-arrow-right"></i> design yours</a>
+        </div>
+    </div>
+
+    <!-- ANOTHER ROW: smaller accessories / customization add-ons but still product oriented. Use additional cards -->
+    <div style="max-width:1400px; margin: 3rem auto 0.5rem; padding: 0 2rem;">
+        <h3 style="font-family: 'Playfair Display'; font-size: 1.8rem; font-weight: 500; color: #264653; margin-bottom: 1.5rem;">accessories & personalization</h3>
+    </div>
+    <div class="product-grid" style="margin-top: 0.5rem;">
+        <!-- accessory 1: custom patches -->
+        <div class="product-card" style="background: #fffcf9;">
+            <div class="product-image" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.02), rgba(0,0,0,0.02)), url('https://images.pexels.com/photos/50675/pexels-photo-50675.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'); height: 180px;"></div>
+            <div class="product-info">
+                <span class="product-category">add‑on</span>
+                <h3 class="product-title" style="font-size: 1.2rem;">embroidery patch kit</h3>
+                <p style="font-size:0.9rem;">monogram, flag, motif – hand-embroidered</p>
+                <div class="price-row" style="margin:0.5rem 0 1rem;">
+                    <span class="current-price" style="font-size:1.5rem;">₹350</span>
+                </div>
+                <a href="customize.html" class="btn-product" style="padding:0.6rem;"><i class="fas fa-plus"></i> add to bag</a>
+            </div>
+        </div>
+        <!-- accessory 2: strap custom -->
+        <div class="product-card" style="background: #fffcf9;">
+            <div class="product-image" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.02), rgba(0,0,0,0.02)), url('https://images.pexels.com/photos/2891900/pexels-photo-2891900.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'); height: 180px;"></div>
+            <div class="product-info">
+                <span class="product-category">add‑on</span>
+                <h3 class="product-title" style="font-size: 1.2rem;">woven strap</h3>
+                <p style="font-size:0.9rem;">adjustable, 6 colours, leather ends</p>
+                <div class="price-row" style="margin:0.5rem 0 1rem;">
+                    <span class="current-price" style="font-size:1.5rem;">₹890</span>
+                </div>
+                <a href="customize.html" class="btn-product" style="padding:0.6rem;"><i class="fas fa-palette"></i> choose color</a>
+            </div>
+        </div>
+        <!-- accessory 3: luggage tag / nameplate -->
+        <div class="product-card" style="background: #fffcf9;">
+            <div class="product-image" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.02), rgba(0,0,0,0.02)), url('https://images.pexels.com/photos/3608056/pexels-photo-3608056.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2'); height: 180px;"></div>
+            <div class="product-info">
+                <span class="product-category">personalization</span>
+                <h3 class="product-title" style="font-size: 1.2rem;">engraved leather tag</h3>
+                <p style="font-size:0.9rem;">debossed initials / phone</p>
+                <div class="price-row" style="margin:0.5rem 0 1rem;">
+                    <span class="current-price" style="font-size:1.5rem;">₹240</span>
+                </div>
+                <a href="customize.html" class="btn-product" style="padding:0.6rem;"><i class="fas fa-pen"></i> engrave</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- why abc / trust markers (subtle) -->
+    <div style="max-width:1400px; margin: 2rem auto; padding:0 2rem; display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap;">
+        <span style="display:flex; gap:0.5rem; align-items:center; color:#2f5659;"><i class="fas fa-leaf" style="color:#5f8a7a;"></i> carbon neutral</span>
+        <span style="display:flex; gap:0.5rem; align-items:center; color:#2f5659;"><i class="fas fa-hand-sparkles"></i> artisan made</span>
+        <span style="display:flex; gap:0.5rem; align-items:center; color:#2f5659;"><i class="fas fa-infinity"></i> lifetime repairs</span>
+        <span style="display:flex; gap:0.5rem; align-items:center; color:#2f5659;"><i class="fas fa-truck"></i> free shipping >₹999</span>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 ABC Bags · full collection · every style, completely yours</p>
+    </footer>
+
+    <script>
+        // simple filter chip interaction (visual)
+        const filterChips = document.querySelectorAll('.filter-chip');
+        filterChips.forEach(chip => {
+            chip.addEventListener('click', function(e) {
+                filterChips.forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                // In real implementation, filter products; here just UI demo
+            });
+        });
+
+        // cart count dummy
+        document.getElementById('cart-count').innerText = '2';
+
+        // subtle: active state for product page nav
+    </script>
+    <!-- optional external script if needed, but all inline works -->
+</body>
+</html>
