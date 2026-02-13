@@ -24,7 +24,10 @@ body {
 }
 
 .logo h1 {
+    font-family: 'Colonna MT', serif; /* Added this line */
     color: #2c3e50;
+    font-size: 1.8rem;
+    font-weight: 600;
 }
 
 .nav-links {

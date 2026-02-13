@@ -3,51 +3,232 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order Confirmation - ABC Bags</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Order Confirmed - BaggyPro</title>
+    <script src="auth.js"></script>
+    <script src="https://smtpjs.com/v3/smtp.js"></script>
+    <script src="mailer.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fcfaf7;
+            color: #1e2e2e;
+            line-height: 1.5;
+        }
+        header {
+            background: #ffffff;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.02);
+            border-bottom: 1px solid #ebe4dc;
+        }
+        .navbar {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(145deg, #264653, #1d3b3f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #2e4c4f;
+            font-weight: 500;
+        }
+        .confirmation-container {
+            max-width: 800px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+        }
+        .success-card {
+            background: white;
+            border-radius: 48px;
+            padding: 3rem;
+            border: 1px solid #f1e8e0;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .success-icon {
+            font-size: 5rem;
+            color: #4caf50;
+            margin-bottom: 1.5rem;
+        }
+        .order-number {
+            background: #f4efe9;
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            display: inline-block;
+            margin: 1.5rem 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #264653;
+            letter-spacing: 2px;
+        }
+        .email-confirm {
+            background: #e8f5e9;
+            border-radius: 24px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-align: left;
+        }
+        .btn {
+            background: #b3684b;
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.5rem;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #b3684b;
+            color: #b3684b;
+            padding: 1rem 2.5rem;
+            border-radius: 60px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.5rem;
+        }
+        footer {
+            background: #1e2e30;
+            color: #ccc;
+            text-align: center;
+            padding: 2.2rem;
+            margin-top: 4rem;
+        }
+    </style>
 </head>
 <body>
     <header>
         <nav class="navbar">
             <div class="logo">
-                <h1>ABC Bags</h1>
+                <h1>BaggyPro</h1>
             </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="customize.html">Customize</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+                <li id="userSection"></li>
+                <li><a href="checkout.html" class="cart-btn"><i class="fas fa-shopping-cart"></i> Cart (<span id="cart-count">0</span>)</a></li>
+            </ul>
         </nav>
     </header>
 
-    <main class="product-detail" style="text-align: center;">
-        <div class="confirmation">
-            <i class="fas fa-check-circle" style="font-size: 5rem; color: #27ae60; margin: 2rem 0;"></i>
-            <h2>Order Confirmed!</h2>
-            <p>Thank you for your purchase.</p>
-            <p>Your order has been successfully placed.</p>
-            <p>A confirmation email has been sent to your email address.</p>
+    <div class="confirmation-container">
+        <div class="success-card">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1 style="font-size: 2.5rem; color: #264653; margin-bottom: 0.5rem;">Thank You!</h1>
+            <p style="font-size: 1.2rem; color: #5f7577; margin-bottom: 2rem;">Your order has been confirmed</p>
             
-            <div class="order-details" style="background: #f8f9fa; padding: 2rem; border-radius: 10px; margin: 2rem auto; max-width: 600px;">
-                <h3>Order Summary</h3>
-                <div id="order-summary">
-                    <!-- Order details will be loaded here -->
+            <div id="orderDetails"></div>
+            
+            <div class="email-confirm" id="emailStatus">
+                <i class="fas fa-envelope-open-text" style="font-size: 2rem; color: #264653;"></i>
+                <div>
+                    <h3 style="color: #264653; margin-bottom: 0.2rem;">📧 Confirmation Email Sent</h3>
+                    <p style="color: #5f7577;" id="emailMessage">We've sent the order details to your email</p>
                 </div>
             </div>
             
-            <a href="index.html" class="btn">Continue Shopping</a>
+            <div style="margin-top: 2.5rem;">
+                <a href="products.html" class="btn">
+                    <i class="fas fa-shopping-bag"></i> Continue Shopping
+                </a>
+                <a href="#" class="btn-outline" onclick="window.print(); return false;">
+                    <i class="fas fa-print"></i> Print Receipt
+                </a>
+            </div>
         </div>
-    </main>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 BaggyPro · atelier craftsmanship · thank you for supporting handmade</p>
+    </footer>
 
     <script>
-        // Display order summary
-        const orders = JSON.parse(localStorage.getItem('orders')) || [];
-        const latestOrder = orders[orders.length - 1];
-        
-        if (latestOrder) {
-            document.getElementById('order-summary').innerHTML = `
-                <p><strong>Order Total:</strong> ₹${latestOrder.total.toFixed(2)}</p>
-                <p><strong>Order Date:</strong> ${new Date(latestOrder.date).toLocaleDateString()}</p>
-                <p><strong>Payment Method:</strong> ${latestOrder.paymentMethod.toUpperCase()}</p>
-                <p><strong>Shipping to:</strong> ${latestOrder.customer.address}, ${latestOrder.customer.city}</p>
-            `;
+        function getCurrentUser() {
+            const userJson = localStorage.getItem('baggypro_current_user');
+            return userJson ? JSON.parse(userJson) : null;
         }
+
+        function updateUserUI() {
+            const userSection = document.getElementById('userSection');
+            if (!userSection) return;
+            const user = getCurrentUser();
+            if (user && user.isLoggedIn) {
+                const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'User';
+                userSection.innerHTML = `<span style="background: #f1ede8; padding: 0.4rem 1.2rem; border-radius: 40px;"><i class="fas fa-user" style="color: #b3684b;"></i> ${fullName}</span>`;
+            } else {
+                userSection.innerHTML = `<a href="login.html" class="btn-login">Log in</a>`;
+            }
+        }
+
+        function updateCartCount() {
+            const user = getCurrentUser();
+            const key = user?.email ? `cart_${user.email}` : 'cart_guest';
+            const cart = JSON.parse(localStorage.getItem(key)) || [];
+            const count = cart.reduce((acc, i) => acc + (parseInt(i.quantity) || 1), 0);
+            document.getElementById('cart-count').innerText = count;
+        }
+
+        // Load order from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('order');
+
+        if (orderId) {
+            const user = getCurrentUser();
+            if (user) {
+                const ordersKey = `orders_${user.email}`;
+                const orders = JSON.parse(localStorage.getItem(ordersKey)) || [];
+                const order = orders.find(o => o.orderId === orderId);
+                
+                if (order) {
+                    document.getElementById('orderDetails').innerHTML = `
+                        <div class="order-number">#${order.orderId}</div>
+                        <p style="margin-bottom: 1.5rem;">
+                            <span style="background: #264653; color: white; padding: 0.3rem 1rem; border-radius: 50px; font-size: 0.9rem;">
+                                ${order.paymentMethod}
+                            </span>
+                        </p>
+                        <p style="margin-bottom: 0.5rem; color: #264653; font-size: 1.5rem; font-weight: 700;">
+                            ${BaggyProMailer?.formatCurrency ? BaggyProMailer.formatCurrency(order.total) : '₹' + order.total.toFixed(2)}
+                        </p>
+                    `;
+                    
+                    document.getElementById('emailMessage').innerHTML = 
+                        `We've sent the confirmation to <strong>${order.customer.email}</strong>`;
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUserUI();
+            updateCartCount();
+        });
     </script>
 </body>
 </html>

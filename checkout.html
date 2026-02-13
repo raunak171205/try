@@ -3,193 +3,602 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout - ABC Bags</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Checkout - BaggyPro · secure checkout</title>
+    <script src="auth.js"></script>
+    <!-- SMTP.js for email sending -->
+    <script src="https://smtpjs.com/v3/smtp.js"></script>
+    <!-- QR Code library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <!-- Mailer System -->
+    <script src="mailer.js"></script>
+    <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter + Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Playfair+Display:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
     <style>
-        /* Additional inline styles for better UI */
+        /* ----- EXACT BAGGYPRO DESIGN SYSTEM – unchanged elegance ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #fcfaf7;
+            color: #1e2e2e;
+            line-height: 1.5;
+        }
+        header {
+            background: #ffffff;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.02);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            border-bottom: 1px solid #ebe4dc;
+        }
+        .navbar {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(145deg, #264653, #1d3b3f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #2e4c4f;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: #b3684b;
+        }
+        .cart-btn {
+            background: #f1ede8;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            text-decoration: none;
+            color: #2e4c4f;
+        }
+        .btn-login, .btn-signup {
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-login {
+            background: transparent;
+            border: 1.5px solid #b3684b;
+            color: #b3684b;
+        }
+        .btn-signup {
+            background: #b3684b;
+            color: white;
+            border: 1.5px solid #b3684b;
+        }
+
+        /* ---- checkout specific – but design language preserved ---- */
+        .checkout-container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+        .checkout-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 60px;
+            border: 1px solid #ebe4dc;
+        }
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 0.8rem 0.5rem;
+            border-radius: 50px;
+            font-weight: 500;
+            color: #5f7577;
+            background: transparent;
+            transition: all 0.2s;
+        }
+        .step.active {
+            background: #264653;
+            color: white;
+            box-shadow: 0 6px 12px rgba(38,70,83,0.12);
+        }
+        .step i {
+            margin-right: 0.4rem;
+        }
+
+        .checkout-panel {
+            background: white;
+            border-radius: 40px;
+            padding: 2.5rem;
+            border: 1px solid #f1e8e0;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.02);
+        }
+
         .step-header {
             display: flex;
             align-items: center;
-            gap: 1rem;
-            margin-bottom: 2rem;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
         }
-        
+        .step-header h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #264653;
+            font-family: 'Playfair Display', serif;
+        }
         .back-btn {
-            background: none;
-            border: 1px solid #ddd;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            cursor: pointer;
+            background: #f8f3ef;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 500;
+            color: #3b5c5e;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid transparent;
         }
-        
         .back-btn:hover {
-            background: #f5f5f5;
+            background: #e7dfd7;
+            border-color: #dbbcad;
         }
-        
-        .button-group {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 2rem;
+
+        .product-summary-card {
+            background: #fcf9f6;
+            border-radius: 28px;
+            padding: 1.8rem;
+            border: 1px solid #efe4dc;
+            margin-bottom: 2rem;
         }
-        
-        .field-error {
-            border-color: #ff4444 !important;
-        }
-        
-        .error-message {
-            color: #ff4444;
-            font-size: 0.8rem;
-            margin-top: 0.25rem;
-            display: none;
-        }
-        
-        .error-message.show {
-            display: block;
-        }
-        
-        .required::after {
-            content: "*";
-            color: #ff4444;
-            margin-left: 4px;
-        }
-        
-        .price-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 0.5rem 0;
-        }
-        
-        .total {
-            font-weight: bold;
-            font-size: 1.2rem;
-            padding-top: 1rem;
-            border-top: 2px solid #eee;
-            margin-top: 1rem;
-        }
-        
         .cart-item {
             display: flex;
             justify-content: space-between;
-            padding: 1rem;
-            border-bottom: 1px solid #eee;
+            align-items: center;
+            padding: 1.2rem 0;
+            border-bottom: 1px dashed #e1d5cb;
+            position: relative;
         }
-        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
         .cart-item-details {
             flex: 1;
         }
-        
-        .cart-item-price {
-            font-weight: bold;
-            min-width: 100px;
-            text-align: right;
+        .cart-item-details h4 {
+            font-weight: 700;
+            color: #1d3a3c;
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
-        
-        .sub-price {
-            color: #666;
+        .cart-item-details p {
+            color: #6f7f81;
             font-size: 0.9rem;
         }
+        .cart-item-price {
+            font-weight: 700;
+            color: #1d3537;
+            font-size: 1.3rem;
+            margin-right: 1rem;
+        }
+        .remove-item-btn {
+            background: transparent;
+            border: 1px solid #e1c7bc;
+            color: #b3684b;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+        .remove-item-btn:hover {
+            background: #b3684b;
+            color: white;
+            border-color: #b3684b;
+            transform: scale(1.05);
+        }
+        .customization-badge {
+            background: #e5dfd9;
+            padding: 0.2rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            color: #264653;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .customization-details {
+            margin-top: 0.3rem;
+            font-size: 0.8rem;
+            color: #5f7577;
+            background: #f5f0eb;
+            padding: 0.4rem 0.8rem;
+            border-radius: 30px;
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .empty-cart-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
 
-        /* Auth Required Modal */
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            color: #3b5c5e;
+        }
+        .total-row {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1d3537;
+            border-top: 2px solid #264653;
+            margin-top: 1rem;
+            padding-top: 1.2rem;
+        }
+        .cod-charge {
+            color: #b3684b;
+            font-weight: 600;
+        }
+
+        .option-group {
+            margin-bottom: 1.8rem;
+        }
+        .option-group label {
+            font-weight: 600;
+            color: #1e3a3c;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .option-group input, .option-group textarea {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border: 1.5px solid #e3d8d0;
+            border-radius: 30px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            background: white;
+            transition: 0.15s;
+        }
+        .option-group input:focus, .option-group textarea:focus {
+            border-color: #b3684b;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(179,104,75,0.1);
+        }
+        .required::after {
+            content: "*";
+            color: #b3684b;
+            margin-left: 4px;
+        }
+        .field-error {
+            border-color: #c44f4f !important;
+        }
+        .error-message {
+            color: #c44f4f;
+            font-size: 0.8rem;
+            margin-top: 0.4rem;
+            margin-left: 0.8rem;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 1.8rem 0;
+        }
+        .payment-card {
+            background: #faf7f4;
+            border: 1.5px solid #e7ddd5;
+            border-radius: 24px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .payment-card.active {
+            border-color: #b3684b;
+            background: #fff7f2;
+            box-shadow: 0 4px 12px rgba(179,104,75,0.1);
+        }
+        .payment-card i {
+            font-size: 2rem;
+            color: #264653;
+        }
+        .payment-card span {
+            font-weight: 600;
+            color: #1d3a3c;
+            font-size: 1.1rem;
+        }
+        .payment-card small {
+            display: block;
+            color: #b3684b;
+            font-size: 0.8rem;
+            margin-top: 0.2rem;
+        }
+
+        /* ---------- UPI QR CODE SECTION – EXACT 9034680748@ybl ---------- */
+        .upi-qr-section {
+            background: #f4efe9;
+            border-radius: 32px;
+            padding: 2rem;
+            margin: 1.8rem 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            border: 2px solid #b3684b;
+        }
+        .qr-code {
+            background: white;
+            padding: 1.2rem;
+            border-radius: 24px;
+            display: inline-block;
+            margin-bottom: 1.2rem;
+            border: 1px solid #cdbcb0;
+        }
+        .qr-code canvas {
+            width: 200px;
+            height: 200px;
+            image-rendering: crisp-edges;
+        }
+        .upi-id {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: #264653;
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            display: inline-block;
+            border: 2px solid #b3684b;
+            color: white;
+            letter-spacing: 1px;
+            margin: 0.8rem 0;
+            font-family: monospace;
+        }
+        .copy-btn {
+            background: #b3684b;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            transition: 0.15s;
+            margin-top: 0.5rem;
+            font-size: 1rem;
+        }
+        .copy-btn:hover {
+            background: #8e543d;
+            transform: translateY(-2px);
+        }
+
+        .cod-info {
+            background: #f4efe9;
+            border-radius: 32px;
+            padding: 1.5rem;
+            margin: 1.8rem 0;
+            border: 1px solid #dccfc6;
+        }
+        .cod-info h4 {
+            color: #264653;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+        .cod-charge-display {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #b3684b;
+        }
+
+        .btn {
+            background: #b3684b;
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid #b3684b;
+        }
+        .btn:hover {
+            background: #8e543d;
+            border-color: #8e543d;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #b3684b;
+            color: #b3684b;
+            padding: 0.9rem 2.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+        }
+        .btn-outline:hover {
+            background: #b3684b;
+            color: white;
+        }
+        .btn-small {
+            padding: 0.6rem 1.5rem;
+            font-size: 0.9rem;
+        }
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2.5rem;
+        }
+
         .auth-modal {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 1000;
             display: none;
         }
-        
-        .auth-modal.active {
-            display: flex;
-        }
-        
+        .auth-modal.active { display: flex; }
         .auth-content {
             background: white;
-            padding: 2rem;
-            border-radius: 8px;
-            max-width: 400px;
+            padding: 2.5rem;
+            border-radius: 48px;
+            max-width: 420px;
             width: 90%;
             text-align: center;
+            border: 1px solid #efe0d6;
         }
-        
         .auth-content i {
-            font-size: 3rem;
-            color: #ff4444;
+            font-size: 3.5rem;
+            color: #b3684b;
             margin-bottom: 1rem;
         }
-        
-        .auth-content h2 {
-            margin-bottom: 1rem;
-        }
-        
-        .auth-content p {
-            margin-bottom: 1.5rem;
-            color: #666;
-        }
-        
         .auth-buttons {
             display: flex;
             gap: 1rem;
             justify-content: center;
-        }
-        
-        .btn-outline {
-            background: white;
-            border: 1px solid #007bff;
-            color: #007bff;
-            padding: 0.75rem 1.5rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: 500;
-        }
-        
-        .btn-outline:hover {
-            background: #f0f7ff;
+            margin-top: 1.8rem;
         }
 
-        /* User info in header */
-        .user-info {
+        .confirmation-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        .confirmation-modal.active { display: flex; }
+        .confirmation-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 48px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        footer {
+            background: #1e2e30;
+            color: #ccc;
+            text-align: center;
+            padding: 2.2rem;
+            margin-top: 4rem;
+        }
+        .user-greeting {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.8rem;
+            color: #2e4c4f;
+            font-weight: 500;
+            background: #f1ede8;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
         }
-        
-        .user-greeting {
-            color: #666;
-            font-size: 0.9rem;
-        }
-        
         .logout-btn {
-            background: none;
-            border: 1px solid #ddd;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
+            background: transparent;
+            border: 1px solid #b9a89e;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            color: #3b5c5e;
+            font-weight: 500;
             cursor: pointer;
+            text-decoration: none;
+        }
+        .logout-btn:hover {
+            background: #f0e7e0;
+        }
+        .sub-price {
+            color: #5f7577;
             font-size: 0.9rem;
         }
+        .bag-tag {
+            background: #e5dfd9;
+            padding: 0.2rem 1rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            color: #264653;
+        }
         
-        .logout-btn:hover {
-            background: #f5f5f5;
+        /* Email status indicator */
+        .email-status {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .email-status.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+            display: block;
+        }
+        .email-status.error {
+            background: #ffebee;
+            color: #c44f4f;
+            border: 1px solid #ffcdd2;
+            display: block;
         }
     </style>
 </head>
 <body>
-    <!-- Auth Required Modal -->
+    <!-- Auth Modal -->
     <div id="authModal" class="auth-modal">
         <div class="auth-content">
             <i class="fas fa-lock"></i>
-            <h2>Login Required</h2>
-            <p>Please login to continue with your shopping and checkout.</p>
+            <h2 style="color: #264653; margin-bottom: 0.5rem;">Login Required</h2>
+            <p style="color: #4e6b6d;">Please login to continue with your purchase.</p>
             <div class="auth-buttons">
                 <button onclick="redirectToLogin()" class="btn">Login Now</button>
                 <button onclick="redirectToSignup()" class="btn-outline">Sign Up</button>
@@ -197,626 +606,853 @@
         </div>
     </div>
 
+    <!-- Remove Confirmation Modal -->
+    <div id="removeConfirmModal" class="confirmation-modal">
+        <div class="confirmation-content">
+            <i class="fas fa-trash-alt" style="font-size: 3rem; color: #b3684b; margin-bottom: 1rem;"></i>
+            <h3 style="color: #264653; margin-bottom: 0.5rem;">Remove Item?</h3>
+            <p style="color: #4e6b6d; margin-bottom: 1.5rem;">Are you sure you want to remove this item from your cart?</p>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button onclick="confirmRemoveItem()" class="btn" style="background: #c44f4f; border-color: #c44f4f;">Yes, Remove</button>
+                <button onclick="closeRemoveModal()" class="btn-outline">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <header>
         <nav class="navbar">
             <div class="logo">
-                <h1>ABC Bags</h1>
+                <h1>BaggyPro</h1>
             </div>
-            <div class="user-info" id="userInfo">
-                <!-- User info will be loaded here -->
-            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="customize.html">Customize</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+                <li id="userSection">
+                    <!-- Will be populated by auth.js -->
+                </li>
+                <li><a href="checkout.html" class="cart-btn active"><i class="fas fa-shopping-cart"></i> Cart (<span id="cart-count">0</span>)</a></li>
+            </ul>
         </nav>
     </header>
 
-    <main class="product-detail">
+    <main class="checkout-container">
         <!-- 4-Click Checkout Steps -->
         <div class="checkout-steps">
-            <div class="step step-1 active">1. Cart Review</div>
-            <div class="step step-2">2. Customer Info</div>
-            <div class="step step-3">3. Shipping</div>
-            <div class="step step-4">4. Payment</div>
+            <div class="step step-1 active"><i class="fas fa-shopping-bag"></i> Cart</div>
+            <div class="step step-2"><i class="fas fa-user"></i> Info</div>
+            <div class="step step-3"><i class="fas fa-truck"></i> Shipping</div>
+            <div class="step step-4"><i class="fas fa-credit-card"></i> Payment</div>
         </div>
 
         <!-- Step 1: Cart Review -->
-        <div id="step1" class="checkout-step active">
+        <div id="step1" class="checkout-panel" style="display: block;">
             <div class="step-header">
-                <h2>Your Cart</h2>
+                <h2>Your cart</h2>
             </div>
-            <div id="cart-items">
-                <!-- Cart items will be loaded here -->
+            <div id="cart-items" class="product-summary-card">
+                <!-- dynamic cart items or direct product from URL -->
             </div>
-            <div class="button-group">
+            <div id="cartActions" class="button-group">
                 <button onclick="continueShopping()" class="back-btn">
                     <i class="fas fa-arrow-left"></i> Continue Shopping
                 </button>
+                <button onclick="clearCart()" class="back-btn" style="color: #b3684b; border-color: #b3684b;" id="clearCartBtn">
+                    <i class="fas fa-trash-alt"></i> Clear Cart
+                </button>
                 <button onclick="checkAuthAndProceed(1, 2)" class="btn" id="proceedToCustomerBtn">
-                    Proceed to Customer Info <i class="fas fa-arrow-right"></i>
+                    Proceed <i class="fas fa-arrow-right"></i>
                 </button>
             </div>
         </div>
 
         <!-- Step 2: Customer Info -->
-        <div id="step2" class="checkout-step" style="display: none;">
+        <div id="step2" class="checkout-panel" style="display: none;">
             <div class="step-header">
-                <button onclick="goToPreviousStep(2, 1)" class="back-btn">
-                    <i class="fas fa-arrow-left"></i> Back to Cart
-                </button>
-                <h2>Customer Information</h2>
+                <button onclick="goToPreviousStep(2, 1)" class="back-btn"><i class="fas fa-arrow-left"></i> Back</button>
+                <h2>Your details</h2>
             </div>
-            <form class="customer-form" id="customerForm">
+            <form id="customerForm">
                 <div class="option-group">
-                    <label class="required">Full Name</label>
-                    <input type="text" id="name" placeholder="Enter your full name" required>
-                    <div class="error-message" id="nameError">Please enter your full name</div>
+                    <label class="required">Full name</label>
+                    <input type="text" id="name" placeholder="Enter full name" autocomplete="name">
+                    <div class="error-message" id="nameError">Please enter your name</div>
                 </div>
                 <div class="option-group">
                     <label class="required">Email</label>
-                    <input type="email" id="email" placeholder="your@email.com" required>
-                    <div class="error-message" id="emailError">Please enter a valid email address</div>
+                    <input type="email" id="email" placeholder="your@email.com" autocomplete="email">
+                    <div class="error-message" id="emailError">Valid email required</div>
                 </div>
                 <div class="option-group">
-                    <label class="required">Phone Number</label>
-                    <input type="tel" id="phone" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
-                    <div class="error-message" id="phoneError">Please enter a valid 10-digit phone number</div>
-                </div>
-                <div class="button-group">
-                    <button type="button" onclick="goToPreviousStep(2, 1)" class="back-btn">
-                        <i class="fas fa-arrow-left"></i> Back
-                    </button>
-                    <button type="button" onclick="validateAndProceed(2, 3)" class="btn">
-                        Proceed to Shipping <i class="fas fa-arrow-right"></i>
-                    </button>
+                    <label class="required">Phone</label>
+                    <input type="tel" id="phone" placeholder="10-digit mobile" autocomplete="tel">
+                    <div class="error-message" id="phoneError">10-digit number</div>
                 </div>
             </form>
+            <div class="button-group">
+                <button onclick="goToPreviousStep(2,1)" class="back-btn"><i class="fas fa-arrow-left"></i> Back</button>
+                <button onclick="validateAndProceed(2, 3)" class="btn">Continue <i class="fas fa-arrow-right"></i></button>
+            </div>
         </div>
 
-        <!-- Step 3: Shipping -->
-        <div id="step3" class="checkout-step" style="display: none;">
+        <!-- Step 3: Shipping Address -->
+        <div id="step3" class="checkout-panel" style="display: none;">
             <div class="step-header">
-                <button onclick="goToPreviousStep(3, 2)" class="back-btn">
-                    <i class="fas fa-arrow-left"></i> Back to Customer Info
-                </button>
-                <h2>Shipping Address</h2>
+                <button onclick="goToPreviousStep(3, 2)" class="back-btn"><i class="fas fa-arrow-left"></i> Back</button>
+                <h2>Shipping address</h2>
             </div>
-            <form class="shipping-form" id="shippingForm">
+            <form id="shippingForm">
                 <div class="option-group">
                     <label class="required">Address</label>
-                    <textarea id="address" rows="4" placeholder="Street address, apartment, suite, etc." required></textarea>
-                    <div class="error-message" id="addressError">Please enter your address</div>
+                    <textarea id="address" rows="3" placeholder="Street address, landmark..."></textarea>
+                    <div class="error-message" id="addressError">Enter address</div>
                 </div>
                 <div class="option-group">
                     <label class="required">City</label>
-                    <input type="text" id="city" placeholder="Enter your city" required>
-                    <div class="error-message" id="cityError">Please enter your city</div>
+                    <input type="text" id="city" placeholder="City">
+                    <div class="error-message" id="cityError">Enter city</div>
                 </div>
                 <div class="option-group">
                     <label class="required">Pincode</label>
-                    <input type="text" id="pincode" placeholder="6-digit pincode" pattern="[0-9]{6}" required>
-                    <div class="error-message" id="pincodeError">Please enter a valid 6-digit pincode</div>
-                </div>
-                <div class="button-group">
-                    <button type="button" onclick="goToPreviousStep(3, 2)" class="back-btn">
-                        <i class="fas fa-arrow-left"></i> Back
-                    </button>
-                    <button type="button" onclick="validateAndProceed(3, 4)" class="btn">
-                        Proceed to Payment <i class="fas fa-arrow-right"></i>
-                    </button>
+                    <input type="text" id="pincode" placeholder="6-digit pincode">
+                    <div class="error-message" id="pincodeError">Valid 6-digit pincode</div>
                 </div>
             </form>
+            <div class="button-group">
+                <button onclick="goToPreviousStep(3,2)" class="back-btn"><i class="fas fa-arrow-left"></i> Back</button>
+                <button onclick="validateAndProceed(3, 4)" class="btn">Continue <i class="fas fa-arrow-right"></i></button>
+            </div>
         </div>
 
-        <!-- Step 4: Payment -->
-        <div id="step4" class="checkout-step" style="display: none;">
+        <!-- Step 4: Payment – ONLY UPI and COD -->
+        <div id="step4" class="checkout-panel" style="display: none;">
             <div class="step-header">
-                <button onclick="goToPreviousStep(4, 3)" class="back-btn">
-                    <i class="fas fa-arrow-left"></i> Back to Shipping
-                </button>
-                <h2>Payment</h2>
+                <button onclick="goToPreviousStep(4, 3)" class="back-btn"><i class="fas fa-arrow-left"></i> Back</button>
+                <h2>Complete payment</h2>
             </div>
             
-            <div class="price-summary">
-                <h3>Order Summary</h3>
-                <div id="payment-summary">
-                    <!-- Order summary will be loaded here -->
+            <!-- Order summary -->
+            <div class="product-summary-card" style="margin-bottom: 2rem;">
+                <h3 style="font-family: 'Playfair Display'; color: #264653; margin-bottom: 1.2rem;">Order summary</h3>
+                <div id="payment-summary"></div>
+                <div id="codChargeRow" class="price-row" style="display: none;">
+                    <span>COD Charges <span style="color: #b3684b;">(₹40 extra)</span></span>
+                    <span class="cod-charge">₹40.00</span>
                 </div>
-                <div class="total">
-                    <span>Total Amount:</span>
+                <div class="price-row total-row">
+                    <span>Total</span>
                     <span id="total-amount">₹0.00</span>
                 </div>
             </div>
-            
-            <div class="payment-options">
-                <h3>Choose Payment Method</h3>
-                <div class="option-group">
-                    <label>
-                        <input type="radio" name="payment" value="card" checked> 
-                        <i class="fas fa-credit-card"></i> Credit/Debit Card
-                    </label>
-                </div>
-                <div class="option-group">
-                    <label>
-                        <input type="radio" name="payment" value="upi"> 
-                        <i class="fas fa-mobile-alt"></i> UPI
-                    </label>
-                </div>
-                <div class="option-group">
-                    <label>
-                        <input type="radio" name="payment" value="cod"> 
-                        <i class="fas fa-truck"></i> Cash on Delivery
-                    </label>
-                </div>
-                
-                <div class="button-group">
-                    <button type="button" onclick="goToPreviousStep(4, 3)" class="back-btn">
-                        <i class="fas fa-arrow-left"></i> Back
-                    </button>
-                    <button onclick="processPayment()" class="btn btn-primary">
-                        <i class="fas fa-lock"></i> Pay Now
-                    </button>
-                </div>
+
+            <!-- Payment methods - ONLY UPI and COD -->
+            <h3 style="color: #264653; margin-bottom: 1rem;">Select payment method</h3>
+            <div class="payment-methods">
+                <label class="payment-card active" id="upi-payment">
+                    <input type="radio" name="payment" value="upi" checked hidden>
+                    <i class="fas fa-mobile-alt"></i>
+                    <div>
+                        <span>UPI</span>
+                        <small>Google Pay, PhonePe, Paytm</small>
+                    </div>
+                </label>
+                <label class="payment-card" id="cod-payment">
+                    <input type="radio" name="payment" value="cod" hidden>
+                    <i class="fas fa-truck"></i>
+                    <div>
+                        <span>Cash on Delivery</span>
+                        <small>₹40 extra charges</small>
+                    </div>
+                </label>
             </div>
+
+            <!-- UPI QR Code – EXACT 9034680748@ybl - HIGHLIGHTED -->
+            <div id="qrCodeContainer" class="upi-qr-section" style="display: flex;">
+                <div style="font-size: 1.2rem; font-weight: 700; color: #264653; margin-bottom: 0.5rem;">
+                    <i class="fas fa-qrcode"></i> Scan to Pay
+                </div>
+                <div class="qr-code" id="qrCode"></div>
+                <div style="font-weight: 600; color: #264653; font-size: 1.1rem;">UPI ID:</div>
+                <div class="upi-id">9034680748@ybl</div>
+                <button class="copy-btn" onclick="copyUPI()">
+                    <i class="fas fa-copy"></i> COPY UPI ID
+                </button>
+                <p style="margin-top: 1rem; font-size: 0.95rem; color: #4e6b6d; background: white; padding: 0.5rem 1rem; border-radius: 50px;">
+                    <i class="fas fa-shield-alt"></i> Secure · BHIM/Google Pay/PhonePe/Paytm
+                </p>
+            </div>
+
+            <!-- COD Information -->
+            <div id="codInfoContainer" class="cod-info" style="display: none;">
+                <i class="fas fa-truck" style="font-size: 2rem; color: #264653; margin-bottom: 0.5rem;"></i>
+                <h4>Cash on Delivery</h4>
+                <p style="color: #4e6b6d; margin-bottom: 0.8rem;">Pay when you receive your order</p>
+                <div style="background: white; padding: 0.8rem; border-radius: 50px; display: inline-block;">
+                    <span class="cod-charge-display">+ ₹40 COD Charges</span>
+                </div>
+                <p style="margin-top: 1rem; font-size: 0.9rem; color: #5f7577;">
+                    <i class="fas fa-info-circle"></i> Cash on Delivery is available for orders under ₹50,000
+                </p>
+            </div>
+
+            <!-- Email Status Indicator -->
+            <div id="emailStatus" class="email-status"></div>
+
+            <div class="button-group">
+                <button onclick="goToPreviousStep(4,3)" class="back-btn"><i class="fas fa-arrow-left"></i> Back</button>
+                <button onclick="processPayment()" class="btn" id="payNowBtn">
+                    <i class="fas fa-lock"></i> <span id="payBtnText">Pay Now</span>
+                </button>
+            </div>
+            <p style="text-align: center; margin-top: 1.2rem; color: #5f7577;">
+                <i class="fas fa-shield"></i> Your information is protected
+            </p>
         </div>
     </main>
 
-    <script src="script.js"></script>
+    <footer>
+        <p>&copy; 2026 BaggyPro · atelier craftsmanship · secure checkout</p>
+    </footer>
+
     <script>
-        // ============ AUTHENTICATION FUNCTIONS ============
+        // ============ FIXED CHECKOUT - ONLY UPI & COD ============
+        const UPI_ID = '9034680748@ybl'; // EXACT UPI ID - DO NOT CHANGE
+        const COD_CHARGE = 40; // ₹40 COD charges
         
-        // Check if user is logged in
-        function isUserLoggedIn() {
-            const currentUser = localStorage.getItem('currentUser');
-            return currentUser !== null;
-        }
-        
-        // Get current user
+        // Variables for remove functionality
+        let itemToRemove = null;
+
+        // ---------- AUTH - USING BAGGYPRO_CURRENT_USER (from login.html) ----------
         function getCurrentUser() {
-            const userJson = localStorage.getItem('currentUser');
+            const userJson = localStorage.getItem('baggypro_current_user');
             return userJson ? JSON.parse(userJson) : null;
         }
-        
-        // Check authentication and proceed
-        function checkAuthAndProceed(current, next) {
-            if (!isUserLoggedIn()) {
-                showAuthModal();
-                return false;
-            }
-            
-            // Auto-fill customer info if user is logged in
-            if (next === 2) {
-                const user = getCurrentUser();
-                if (user) {
-                    document.getElementById('name').value = user.name || '';
-                    document.getElementById('email').value = user.email || '';
-                    document.getElementById('phone').value = user.phone || '';
-                    
-                    // Auto-fill shipping info if available
-                    if (user.address) {
-                        document.getElementById('address').value = user.address || '';
-                        document.getElementById('city').value = user.city || '';
-                        document.getElementById('pincode').value = user.pincode || '';
-                    }
-                }
-            }
-            
-            goToNextStep(current, next);
-            return true;
+
+        function isUserLoggedIn() {
+            const user = getCurrentUser();
+            return user ? user.isLoggedIn === true : false;
         }
-        
-        // Show authentication modal
-        function showAuthModal() {
-            document.getElementById('authModal').classList.add('active');
-            
-            // Save current cart state
-            sessionStorage.setItem('redirectAfterLogin', window.location.href);
+
+        // ---------- CART MANAGEMENT (per user) ----------
+        function getCartKey() {
+            const user = getCurrentUser();
+            return user && user.email ? `cart_${user.email}` : 'cart_guest';
         }
-        
-        // Redirect to login page
-        function redirectToLogin() {
-            window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.href);
+
+        function getCart() {
+            const key = getCartKey();
+            return JSON.parse(localStorage.getItem(key)) || [];
         }
-        
-        // Redirect to signup page
-        function redirectToSignup() {
-            window.location.href = 'signup.html?redirect=' + encodeURIComponent(window.location.href);
+
+        function setCart(cart) {
+            const key = getCartKey();
+            localStorage.setItem(key, JSON.stringify(cart));
+            updateCartCount();
+            loadCartItems(); // Reload cart display
         }
-        
-        // Continue shopping
-        function continueShopping() {
-            window.location.href = 'products.html';
+
+        // ---------- UPDATE CART COUNT ----------
+        function updateCartCount() {
+            const cart = getCart();
+            const count = cart.reduce((acc, i) => acc + (parseInt(i.quantity) || 1), 0);
+            const cartSpan = document.getElementById('cart-count');
+            if (cartSpan) cartSpan.innerText = count;
         }
-        
-        // Logout function
-        function logout() {
-            localStorage.removeItem('currentUser');
-            updateUserInfo();
-            
-            // Redirect to home page
-            window.location.href = 'index.html';
+
+        // ---------- REMOVE ITEM FROM CART ----------
+        function showRemoveConfirmation(itemId) {
+            itemToRemove = itemId;
+            document.getElementById('removeConfirmModal').classList.add('active');
         }
-        
-        // Update user info in header
-        function updateUserInfo() {
-            const userInfoDiv = document.getElementById('userInfo');
-            
-            if (isUserLoggedIn()) {
-                const user = getCurrentUser();
-                userInfoDiv.innerHTML = `
-                    <span class="user-greeting">
-                        <i class="fas fa-user"></i> Hello, ${user.name || 'User'}
-                    </span>
-                    <button onclick="logout()" class="logout-btn">
-                        <i class="fas fa-sign-out-alt"></i> Logout
-                    </button>
-                `;
-            } else {
-                userInfoDiv.innerHTML = `
-                    <button onclick="redirectToLogin()" class="btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
-                        <i class="fas fa-sign-in-alt"></i> Login
-                    </button>
-                    <button onclick="redirectToSignup()" class="btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
-                        Sign Up
-                    </button>
-                `;
+
+        function closeRemoveModal() {
+            document.getElementById('removeConfirmModal').classList.remove('active');
+            itemToRemove = null;
+        }
+
+        function confirmRemoveItem() {
+            if (itemToRemove) {
+                const cart = getCart();
+                const updatedCart = cart.filter(item => item.id !== itemToRemove);
+                setCart(updatedCart);
+                alert('✅ Item removed from cart');
+                closeRemoveModal();
             }
         }
 
-        // ============ CART FUNCTIONS ============
-        
-        // Load cart items and calculate rates correctly
+        // ---------- CLEAR ENTIRE CART ----------
+        function clearCart() {
+            if (confirm('Are you sure you want to remove all items from your cart?')) {
+                setCart([]);
+                alert('🛒 Cart cleared');
+            }
+        }
+
+        // ---------- URL PARAM HANDLING (DIRECT BUY) ----------
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                bag: params.get('bag'),
+                price: params.get('price'),
+                name: params.get('name'),
+                image: params.get('image')
+            };
+        }
+
+        // ---------- LOAD CART ITEMS WITH REMOVE BUTTONS ----------
         function loadCartItems() {
-            // Check if cart is accessible (only for logged in users)
-            if (!isUserLoggedIn()) {
-                const cartContainer = document.getElementById('cart-items');
+            const params = getUrlParams();
+            const cartContainer = document.getElementById('cart-items');
+            const paymentSummary = document.getElementById('payment-summary');
+            const totalSpan = document.getElementById('total-amount');
+            const codChargeRow = document.getElementById('codChargeRow');
+            const clearCartBtn = document.getElementById('clearCartBtn');
+            const proceedBtn = document.getElementById('proceedToCustomerBtn');
+            const paymentMethod = document.querySelector('input[name="payment"]:checked')?.value || 'upi';
+            
+            let items = [];
+            let subtotal = 0;
+
+            // PRIORITY 1: direct from URL (buy now from products or customize)
+            if (params.bag && params.price) {
+                const directItem = {
+                    id: 'direct-' + Date.now(),
+                    name: params.name || 'Artisan Bag',
+                    price: parseFloat(params.price) || 0,
+                    quantity: 1,
+                    image: params.image || '',
+                    isDirectBuy: true
+                };
+                items = [directItem];
+                if (clearCartBtn) clearCartBtn.style.display = 'none';
+            } 
+            // PRIORITY 2: normal cart
+            else {
+                items = getCart();
+                if (clearCartBtn) clearCartBtn.style.display = 'flex';
+            }
+
+            // Show empty state
+            if (items.length === 0) {
                 cartContainer.innerHTML = `
-                    <div style="text-align: center; padding: 3rem;">
-                        <i class="fas fa-lock" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
-                        <h3>Please login to view your cart</h3>
-                        <p style="margin: 1rem 0; color: #666;">You need to be logged in to proceed with checkout.</p>
-                        <button onclick="redirectToLogin()" class="btn" style="margin-top: 1rem;">
-                            <i class="fas fa-sign-in-alt"></i> Login Now
+                    <div style="text-align: center; padding: 2rem;">
+                        <i class="fas fa-shopping-bag" style="font-size: 3rem; color: #c4b5a8; margin-bottom: 1rem;"></i>
+                        <h3 style="color: #264653; margin-bottom: 0.5rem;">Your cart is empty</h3>
+                        <p style="color: #5f7577; margin-bottom: 1.5rem;">Looks like you haven't added anything yet.</p>
+                        <div class="empty-cart-actions">
+                            <a href="products.html" class="btn" style="text-decoration: none;">Shop Products</a>
+                            <a href="customize.html" class="btn-outline" style="text-decoration: none;">Customize Your Bag</a>
+                        </div>
+                    </div>
+                `;
+                if (proceedBtn) proceedBtn.setAttribute('disabled', true);
+                if (clearCartBtn) clearCartBtn.style.display = 'none';
+                if (totalSpan) totalSpan.innerText = '₹0.00';
+                if (paymentSummary) paymentSummary.innerHTML = '';
+                return;
+            }
+
+            // Render items with remove buttons
+            let cartHtml = '';
+            let summaryHtml = '';
+            subtotal = 0;
+
+            items.forEach(item => {
+                const price = parseFloat(item.price) || 0;
+                const qty = parseInt(item.quantity) || 1;
+                const itemTotal = price * qty;
+                subtotal += itemTotal;
+
+                const isCustom = item.type === 'custom' || item.customizationId || item.addons;
+                
+                cartHtml += `
+                    <div class="cart-item">
+                        <div class="cart-item-details">
+                            <h4>
+                                ${item.name || 'Handcrafted Bag'}
+                                ${isCustom ? '<span class="customization-badge"><i class="fas fa-paint-brush"></i> Custom</span>' : ''}
+                            </h4>
+                            <p class="sub-price">₹${price.toFixed(2)} × ${qty}</p>
+                            ${isCustom ? `
+                                <div class="customization-details">
+                                    ${item.material ? `<span><i class="fas fa-fill-drip"></i> ${item.material}</span>` : ''}
+                                    ${item.monogram ? `<span><i class="fas fa-signature"></i> ${item.monogram}</span>` : ''}
+                                    ${item.addonsCount ? `<span><i class="fas fa-plus-circle"></i> +${item.addonsCount} addons</span>` : ''}
+                                    ${item.dimensions ? `<span><i class="fas fa-ruler"></i> ${item.dimensions}</span>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="cart-item-price">₹${itemTotal.toFixed(2)}</div>
+                        <button onclick="showRemoveConfirmation('${item.id}')" class="remove-item-btn" title="Remove item">
+                            <i class="fas fa-trash-alt"></i>
                         </button>
                     </div>
                 `;
-                document.getElementById('proceedToCustomerBtn').disabled = true;
-                document.getElementById('total-amount').textContent = '₹0.00';
-                return;
-            }
-            
-            // Get cart for logged in user
-            const user = getCurrentUser();
-            const cartKey = user ? `cart_${user.email}` : 'cart';
-            const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
-            
-            const cartContainer = document.getElementById('cart-items');
-            const paymentSummary = document.getElementById('payment-summary');
-            let subtotal = 0;
-            
-            cartContainer.innerHTML = '';
-            paymentSummary.innerHTML = '';
-            
-            if (cart.length === 0) {
-                cartContainer.innerHTML = '<p style="text-align: center; padding: 2rem;">Your cart is empty. <a href="products.html">Continue shopping</a></p>';
-                document.getElementById('proceedToCustomerBtn').disabled = true;
-                document.getElementById('total-amount').textContent = '₹0.00';
-                return;
-            }
-            
-            cart.forEach((item, index) => {
-                // Ensure price is a number
-                const price = parseFloat(item.price) || 0;
-                const quantity = parseInt(item.quantity) || 1;
-                const itemTotal = price * quantity;
-                subtotal += itemTotal;
                 
-                cartContainer.innerHTML += `
-                    <div class="cart-item">
-                        <div class="cart-item-details">
-                            <h4>${item.name || 'Product'}</h4>
-                            <p class="sub-price">₹${price.toFixed(2)} × ${quantity}</p>
-                        </div>
-                        <div class="cart-item-price">
-                            ₹${itemTotal.toFixed(2)}
-                        </div>
-                    </div>
-                `;
-                
-                paymentSummary.innerHTML += `
-                    <div class="price-item">
-                        <span>${item.name || 'Product'} x${quantity}</span>
-                        <span>₹${itemTotal.toFixed(2)}</span>
-                    </div>
-                `;
+                summaryHtml += `<div class="price-row"><span>${item.name || 'Bag'}${isCustom ? ' (Custom)' : ''}</span><span>₹${itemTotal.toFixed(2)}</span></div>`;
             });
-            
-            // Calculate shipping (free over ₹500, else ₹50)
+
             const shipping = subtotal > 500 ? 0 : 50;
-            const tax = subtotal * 0.18; // 18% GST
-            const total = subtotal + shipping + tax;
+            const tax = subtotal * 0.18;
+            const codCharge = paymentMethod === 'cod' ? COD_CHARGE : 0;
+            const total = subtotal + shipping + tax + codCharge;
+
+            cartContainer.innerHTML = cartHtml;
             
-            // Add shipping and tax to payment summary
-            paymentSummary.innerHTML += `
-                <div class="price-item">
-                    <span>Subtotal</span>
-                    <span>₹${subtotal.toFixed(2)}</span>
-                </div>
-                <div class="price-item">
-                    <span>Shipping</span>
-                    <span>${shipping === 0 ? 'Free' : '₹' + shipping.toFixed(2)}</span>
-                </div>
-                <div class="price-item">
-                    <span>GST (18%)</span>
-                    <span>₹${tax.toFixed(2)}</span>
-                </div>
-            `;
+            if (paymentSummary) {
+                paymentSummary.innerHTML = summaryHtml + `
+                    <div class="price-row"><span>Subtotal</span><span>₹${subtotal.toFixed(2)}</span></div>
+                    <div class="price-row"><span>Shipping</span><span>${shipping === 0 ? 'Free' : '₹' + shipping.toFixed(2)}</span></div>
+                    <div class="price-row"><span>GST (18%)</span><span>₹${tax.toFixed(2)}</span></div>
+                `;
+            }
             
-            document.getElementById('total-amount').textContent = `₹${total.toFixed(2)}`;
-            document.getElementById('proceedToCustomerBtn').disabled = false;
+            // Show/hide COD charge row
+            if (codChargeRow) {
+                codChargeRow.style.display = paymentMethod === 'cod' ? 'flex' : 'none';
+            }
+            
+            if (totalSpan) totalSpan.innerText = `₹${total.toFixed(2)}`;
+            if (proceedBtn) proceedBtn.removeAttribute('disabled');
+            updateCartCount();
         }
-        
-        // ============ VALIDATION FUNCTIONS ============
-        
-        // Validate form fields
+
+        // ---------- AUTO-FILL USER DETAILS ----------
+        function autoFillUserDetails() {
+            const user = getCurrentUser();
+            if (user) {
+                const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+                if (document.getElementById('name') && fullName) document.getElementById('name').value = fullName;
+                if (document.getElementById('email') && user.email) document.getElementById('email').value = user.email;
+                
+                const savedAddress = localStorage.getItem(`address_${user.email}`);
+                if (savedAddress) {
+                    try {
+                        const addr = JSON.parse(savedAddress);
+                        if (document.getElementById('address')) document.getElementById('address').value = addr.address || '';
+                        if (document.getElementById('city')) document.getElementById('city').value = addr.city || '';
+                        if (document.getElementById('pincode')) document.getElementById('pincode').value = addr.pincode || '';
+                    } catch(e) {
+                        console.log('No saved address');
+                    }
+                }
+            }
+        }
+
+        // ---------- AUTH MODAL ----------
+        function showAuthModal() {
+            document.getElementById('authModal').classList.add('active');
+        }
+
+        function checkAuthAndProceed(current, next) {
+            if (!isUserLoggedIn()) {
+                sessionStorage.setItem('checkout_redirect', window.location.href);
+                showAuthModal();
+                return;
+            }
+            autoFillUserDetails();
+            goToNextStep(current, next);
+        }
+
+        function redirectToLogin() {
+            const currentUrl = encodeURIComponent(window.location.href);
+            window.location.href = `login.html?redirect=${currentUrl}`;
+        }
+
+        function redirectToSignup() {
+            const currentUrl = encodeURIComponent(window.location.href);
+            window.location.href = `login.html?redirect=${currentUrl}`;
+        }
+
+        function continueShopping() {
+            window.location.href = 'products.html';
+        }
+
+        // ---------- STEP NAVIGATION ----------
+        function goToNextStep(current, next) {
+            document.getElementById(`step${current}`).style.display = 'none';
+            document.getElementById(`step${next}`).style.display = 'block';
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.querySelector(`.step-${next}`).classList.add('active');
+            
+            if (next === 4) {
+                setTimeout(() => generateQRCode(), 100);
+                loadCartItems();
+            }
+        }
+
+        function goToPreviousStep(current, prev) {
+            document.getElementById(`step${current}`).style.display = 'none';
+            document.getElementById(`step${prev}`).style.display = 'block';
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.querySelector(`.step-${prev}`).classList.add('active');
+        }
+
+        // ---------- FORM VALIDATION ----------
         function validateForm(step) {
             let isValid = true;
             
             if (step === 2) {
-                // Validate customer info
                 const name = document.getElementById('name');
                 const email = document.getElementById('email');
                 const phone = document.getElementById('phone');
                 
-                // Name validation
-                if (!name.value.trim()) {
-                    name.classList.add('field-error');
-                    document.getElementById('nameError').classList.add('show');
-                    isValid = false;
-                } else {
-                    name.classList.remove('field-error');
-                    document.getElementById('nameError').classList.remove('show');
+                if (!name.value.trim()) { 
+                    name.classList.add('field-error'); 
+                    document.getElementById('nameError').classList.add('show'); 
+                    isValid = false; 
+                } else { 
+                    name.classList.remove('field-error'); 
+                    document.getElementById('nameError').classList.remove('show'); 
                 }
                 
-                // Email validation
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                if (!email.value.trim() || !emailRegex.test(email.value)) {
-                    email.classList.add('field-error');
-                    document.getElementById('emailError').classList.add('show');
-                    isValid = false;
-                } else {
-                    email.classList.remove('field-error');
-                    document.getElementById('emailError').classList.remove('show');
+                if (!emailRegex.test(email.value)) { 
+                    email.classList.add('field-error'); 
+                    document.getElementById('emailError').classList.add('show'); 
+                    isValid = false; 
+                } else { 
+                    email.classList.remove('field-error'); 
+                    document.getElementById('emailError').classList.remove('show'); 
                 }
                 
-                // Phone validation
                 const phoneRegex = /^[0-9]{10}$/;
-                if (!phone.value.trim() || !phoneRegex.test(phone.value)) {
-                    phone.classList.add('field-error');
-                    document.getElementById('phoneError').classList.add('show');
-                    isValid = false;
-                } else {
-                    phone.classList.remove('field-error');
-                    document.getElementById('phoneError').classList.remove('show');
+                if (!phoneRegex.test(phone.value)) { 
+                    phone.classList.add('field-error'); 
+                    document.getElementById('phoneError').classList.add('show'); 
+                    isValid = false; 
+                } else { 
+                    phone.classList.remove('field-error'); 
+                    document.getElementById('phoneError').classList.remove('show'); 
                 }
             }
             
             if (step === 3) {
-                // Validate shipping info
-                const address = document.getElementById('address');
+                const addr = document.getElementById('address');
                 const city = document.getElementById('city');
-                const pincode = document.getElementById('pincode');
+                const pin = document.getElementById('pincode');
                 
-                // Address validation
-                if (!address.value.trim()) {
-                    address.classList.add('field-error');
-                    document.getElementById('addressError').classList.add('show');
-                    isValid = false;
-                } else {
-                    address.classList.remove('field-error');
-                    document.getElementById('addressError').classList.remove('show');
+                if (!addr.value.trim()) { 
+                    addr.classList.add('field-error'); 
+                    document.getElementById('addressError').classList.add('show'); 
+                    isValid = false; 
+                } else { 
+                    addr.classList.remove('field-error'); 
+                    document.getElementById('addressError').classList.remove('show'); 
                 }
                 
-                // City validation
-                if (!city.value.trim()) {
-                    city.classList.add('field-error');
-                    document.getElementById('cityError').classList.add('show');
-                    isValid = false;
-                } else {
-                    city.classList.remove('field-error');
-                    document.getElementById('cityError').classList.remove('show');
+                if (!city.value.trim()) { 
+                    city.classList.add('field-error'); 
+                    document.getElementById('cityError').classList.add('show'); 
+                    isValid = false; 
+                } else { 
+                    city.classList.remove('field-error'); 
+                    document.getElementById('cityError').classList.remove('show'); 
                 }
                 
-                // Pincode validation
-                const pincodeRegex = /^[0-9]{6}$/;
-                if (!pincode.value.trim() || !pincodeRegex.test(pincode.value)) {
-                    pincode.classList.add('field-error');
-                    document.getElementById('pincodeError').classList.add('show');
-                    isValid = false;
-                } else {
-                    pincode.classList.remove('field-error');
-                    document.getElementById('pincodeError').classList.remove('show');
+                const pinRegex = /^[0-9]{6}$/;
+                if (!pinRegex.test(pin.value)) { 
+                    pin.classList.add('field-error'); 
+                    document.getElementById('pincodeError').classList.add('show'); 
+                    isValid = false; 
+                } else { 
+                    pin.classList.remove('field-error'); 
+                    document.getElementById('pincodeError').classList.remove('show'); 
                 }
             }
-            
             return isValid;
         }
-        
-        // Validate and proceed to next step
+
         function validateAndProceed(current, next) {
-            if (!isUserLoggedIn()) {
-                showAuthModal();
-                return;
+            if (!isUserLoggedIn()) { 
+                showAuthModal(); 
+                return; 
             }
-            
             if (validateForm(current)) {
                 goToNextStep(current, next);
             }
         }
-        
-        // ============ NAVIGATION FUNCTIONS ============
-        
-        // Navigate to next step
-        function goToNextStep(current, next) {
-            document.getElementById(`step${current}`).style.display = 'none';
-            document.getElementById(`step${next}`).style.display = 'block';
+
+        // ---------- UPI QR CODE - EXACT 9034680748@ybl ----------
+        function generateQRCode() {
+            const qrDiv = document.getElementById('qrCode');
+            if (!qrDiv) return;
             
-            // Update step indicators
-            document.querySelectorAll('.step').forEach(step => {
-                step.classList.remove('active');
-            });
-            document.querySelector(`.step-${next}`).classList.add('active');
+            qrDiv.innerHTML = '';
+            document.getElementById('qrCodeContainer').style.display = 'flex';
             
-            if (next === 4) {
-                loadCartItems();
+            const upiLink = `upi://pay?pa=${UPI_ID}&pn=BaggyPro&cu=INR`;
+            
+            try {
+                new QRCode(qrDiv, {
+                    text: upiLink,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#264653",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } catch(e) {
+                console.log('QR generation error:', e);
+                qrDiv.innerHTML = '<div style="padding: 2rem;">UPI ID: 9034680748@ybl</div>';
             }
         }
-        
-        // Navigate to previous step
-        function goToPreviousStep(current, previous) {
-            document.getElementById(`step${current}`).style.display = 'none';
-            document.getElementById(`step${previous}`).style.display = 'block';
-            
-            // Update step indicators
-            document.querySelectorAll('.step').forEach(step => {
-                step.classList.remove('active');
+
+        function copyUPI() {
+            navigator.clipboard.writeText(UPI_ID).then(() => {
+                alert('✅ UPI ID copied: ' + UPI_ID);
+            }).catch(() => {
+                prompt('📋 Copy UPI ID:', UPI_ID);
             });
-            document.querySelector(`.step-${previous}`).classList.add('active');
         }
-        
-        // ============ PAYMENT FUNCTIONS ============
-        
-        // Process payment
-        function processPayment() {
-            // Check if user is logged in
-            if (!isUserLoggedIn()) {
-                showAuthModal();
-                return;
-            }
-            
-            // Validate all fields before payment
-            if (!validateForm(2) || !validateForm(3)) {
-                alert('Please complete all required fields correctly before proceeding to payment.');
-                return;
-            }
-            
-            const user = getCurrentUser();
-            const cartKey = user ? `cart_${user.email}` : 'cart';
-            const cart = JSON.parse(localStorage.getItem(cartKey)) || [];
-            
-            if (cart.length === 0) {
-                alert('Your cart is empty!');
-                return;
-            }
-            
-            // Calculate totals
-            let subtotal = 0;
-            cart.forEach(item => {
-                subtotal += (parseFloat(item.price) || 0) * (parseInt(item.quantity) || 1);
-            });
-            
-            const shipping = subtotal > 500 ? 0 : 50;
-            const tax = subtotal * 0.18;
-            const total = subtotal + shipping + tax;
-            
-            const orderData = {
-                orderId: 'ORD' + Date.now(),
-                userId: user.email,
-                userName: user.name,
-                cart: cart,
-                customer: {
-                    name: document.getElementById('name').value,
-                    email: document.getElementById('email').value,
-                    phone: document.getElementById('phone').value,
-                    address: document.getElementById('address').value,
-                    city: document.getElementById('city').value,
-                    pincode: document.getElementById('pincode').value
-                },
-                summary: {
-                    subtotal: subtotal,
-                    shipping: shipping,
-                    tax: tax,
-                    total: total
-                },
-                date: new Date().toISOString(),
-                paymentMethod: document.querySelector('input[name="payment"]:checked').value,
-                status: 'Confirmed'
-            };
-            
-            // Save to database (user-specific orders)
-            let ordersKey = `orders_${user.email}`;
-            let orders = JSON.parse(localStorage.getItem(ordersKey)) || [];
-            orders.push(orderData);
-            localStorage.setItem(ordersKey, JSON.stringify(orders));
-            
-            // Clear cart for this user
-            localStorage.setItem(cartKey, '[]');
-            
-            // Save user address for future use
-            user.address = document.getElementById('address').value;
-            user.city = document.getElementById('city').value;
-            user.pincode = document.getElementById('pincode').value;
-            localStorage.setItem('currentUser', JSON.stringify(user));
-            
-            // Show success message
-            alert(`Payment successful! Your order ID is ${orderData.orderId}`);
-            
-            // Redirect to confirmation
-            window.location.href = 'confirmation.html?order=' + orderData.orderId;
-        }
-        
-        // ============ INITIALIZATION ============
-        
-        // Check authentication on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            // Update user info in header
-            updateUserInfo();
-            
-            // Check if user is logged in
-            if (!isUserLoggedIn()) {
-                // Show empty cart with login prompt
-                const cartContainer = document.getElementById('cart-items');
-                cartContainer.innerHTML = `
-                    <div style="text-align: center; padding: 3rem;">
-                        <i class="fas fa-lock" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
-                        <h3>Please login to view your cart</h3>
-                        <p style="margin: 1rem 0; color: #666;">You need to be logged in to proceed with checkout.</p>
-                        <button onclick="redirectToLogin()" class="btn" style="margin-top: 1rem;">
-                            <i class="fas fa-sign-in-alt"></i> Login Now
-                        </button>
-                    </div>
-                `;
-                document.getElementById('proceedToCustomerBtn').disabled = true;
-                document.getElementById('total-amount').textContent = '₹0.00';
-            } else {
-                // Load cart items for logged in user
-                loadCartItems();
-                
-                // Check if redirected from login
-                const urlParams = new URLSearchParams(window.location.search);
-                if (urlParams.get('login') === 'success') {
-                    // Remove the query parameter
-                    window.history.replaceState({}, document.title, window.location.pathname);
-                }
-            }
-            
-            // Add input event listeners for real-time validation clearing
-            const inputs = document.querySelectorAll('input, textarea');
-            inputs.forEach(input => {
-                input.addEventListener('input', function() {
-                    this.classList.remove('field-error');
-                    const errorId = this.id + 'Error';
-                    const errorElement = document.getElementById(errorId);
-                    if (errorElement) {
-                        errorElement.classList.remove('show');
+
+        // ---------- TOGGLE PAYMENT METHODS (UPI/COD) ----------
+        function initPaymentListeners() {
+            const qrContainer = document.getElementById('qrCodeContainer');
+            const codContainer = document.getElementById('codInfoContainer');
+            const payBtnText = document.getElementById('payBtnText');
+
+            document.querySelectorAll('.payment-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const radio = this.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = true;
+                    
+                    const paymentMethod = radio.value;
+                    
+                    if (paymentMethod === 'upi') {
+                        qrContainer.style.display = 'flex';
+                        codContainer.style.display = 'none';
+                        if (payBtnText) payBtnText.innerText = 'Pay Now';
+                    } else {
+                        qrContainer.style.display = 'none';
+                        codContainer.style.display = 'block';
+                        if (payBtnText) payBtnText.innerText = 'Place Order (COD)';
                     }
+                    
+                    loadCartItems();
                 });
             });
             
-            // Close modal when clicking outside
-            const modal = document.getElementById('authModal');
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) {
-                    modal.classList.remove('active');
+            document.getElementById('qrCodeContainer').style.display = 'flex';
+            document.getElementById('codInfoContainer').style.display = 'none';
+        }
+
+        // ---------- PROCESS PAYMENT WITH EMAIL NOTIFICATIONS ----------
+        async function processPayment() {
+            if (!isUserLoggedIn()) { 
+                showAuthModal(); 
+                return; 
+            }
+            
+            if (!validateForm(2) || !validateForm(3)) {
+                alert('⚠️ Please complete your details correctly.');
+                goToPreviousStep(4, 2);
+                return;
+            }
+
+            const cart = getCart();
+            if (cart.length === 0) {
+                alert('Your cart is empty.');
+                return;
+            }
+
+            const user = getCurrentUser();
+            const paymentMethod = document.querySelector('input[name="payment"]:checked')?.value || 'upi';
+            
+            // Calculate total
+            let subtotal = 0;
+            cart.forEach(i => subtotal += (parseFloat(i.price) || 0) * (parseInt(i.quantity) || 1));
+            const shipping = subtotal > 500 ? 0 : 50;
+            const tax = subtotal * 0.18;
+            const codCharge = paymentMethod === 'cod' ? COD_CHARGE : 0;
+            const total = subtotal + shipping + tax + codCharge;
+
+            const customer = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                city: document.getElementById('city').value,
+                pincode: document.getElementById('pincode').value
+            };
+
+            const order = {
+                orderId: 'BAG' + Date.now(),
+                userId: user.email,
+                userName: `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+                items: cart,
+                customer: customer,
+                paymentMethod: paymentMethod === 'upi' ? 'UPI' : 'Cash on Delivery',
+                codCharges: codCharge,
+                total: total,
+                subtotal: subtotal,
+                shipping: shipping,
+                tax: tax,
+                date: new Date().toISOString(),
+                status: paymentMethod === 'cod' ? 'Pending (COD)' : 'Paid',
+                upiId: paymentMethod === 'upi' ? UPI_ID : null
+            };
+
+            // Save order
+            const ordersKey = `orders_${user.email}`;
+            const orders = JSON.parse(localStorage.getItem(ordersKey)) || [];
+            orders.push(order);
+            localStorage.setItem(ordersKey, JSON.stringify(orders));
+
+            // Save address
+            const addressData = {
+                address: customer.address,
+                city: customer.city,
+                pincode: customer.pincode
+            };
+            localStorage.setItem(`address_${user.email}`, JSON.stringify(addressData));
+
+            // Clear cart
+            setCart([]);
+
+            // ---------- SEND EMAIL NOTIFICATIONS ----------
+            const emailStatus = document.getElementById('emailStatus');
+            
+            try {
+                const payBtn = document.getElementById('payNowBtn');
+                const originalText = payBtn.innerHTML;
+                payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending confirmation...';
+                payBtn.disabled = true;
+
+                // Check if mailer exists
+                if (typeof BaggyProMailer === 'undefined' || !BaggyProMailer.sendOrderEmails) {
+                    throw new Error('Mailer system not loaded');
                 }
+
+                // Send emails
+                const emailResult = await BaggyProMailer.sendOrderEmails(order, customer);
+                
+                if (emailResult && emailResult.success) {
+                    console.log('✅ All emails sent successfully');
+                    emailStatus.className = 'email-status success';
+                    emailStatus.innerHTML = '<i class="fas fa-check-circle"></i> ✓ Order confirmation sent to your email & team notified';
+                    
+                    // Show success message
+                    if (paymentMethod === 'cod') {
+                        alert(`✅ ORDER PLACED SUCCESSFULLY!\n\n📦 Order ID: ${order.orderId}\n💵 Payment: Cash on Delivery\n💰 COD Charges: ₹40\n📧 Confirmation sent to: ${customer.email}\n👥 Team notified: 5 members\n\nThank you for shopping with BaggyPro!`);
+                    } else {
+                        alert(`✅ PAYMENT SUCCESSFUL!\n\n📦 Order ID: ${order.orderId}\n💳 UPI ID: ${UPI_ID}\n💰 Total: ₹${total.toFixed(2)}\n📧 Confirmation sent to: ${customer.email}\n👥 Team notified: 5 members\n\nThank you for your purchase!`);
+                    }
+                } else {
+                    emailStatus.className = 'email-status error';
+                    emailStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ⚠️ Order placed but email confirmation failed. You can view order details in your account.';
+                    
+                    alert(`⚠️ ORDER PLACED!\n\nOrder ID: ${order.orderId}\nTotal: ₹${total.toFixed(2)}\n\n(Email confirmation could not be sent, but your order is confirmed)`);
+                }
+            } catch (emailError) {
+                console.error('Email error:', emailError);
+                emailStatus.className = 'email-status error';
+                emailStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ⚠️ Order placed but email system unavailable. Our team will contact you shortly.';
+                
+                alert(`✅ ORDER PLACED SUCCESSFULLY!\n\nOrder ID: ${order.orderId}\nTotal: ₹${total.toFixed(2)}\n\n(Email confirmation will be sent shortly)`);
+            } finally {
+                const payBtn = document.getElementById('payNowBtn');
+                payBtn.innerHTML = '<i class="fas fa-lock"></i> <span id="payBtnText">Pay Now</span>';
+                payBtn.disabled = false;
+            }
+            
+            // Redirect to confirmation page
+            setTimeout(() => {
+                window.location.href = 'confirmation.html?order=' + order.orderId;
+            }, 2000);
+        }
+
+        // ---------- UPDATE USER UI ----------
+        function updateUserUI() {
+            const userSection = document.getElementById('userSection');
+            if (!userSection) return;
+
+            const user = getCurrentUser();
+            
+            if (user && user.isLoggedIn) {
+                const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'User';
+                userSection.innerHTML = `
+                    <span class="user-greeting">
+                        <i class="fas fa-user"></i> ${fullName}
+                    </span>
+                    <a href="#" onclick="logout(); return false;" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                `;
+            } else {
+                userSection.innerHTML = `
+                    <a href="login.html" class="btn-login"><i class="fas fa-user"></i> Log in</a>
+                    <a href="login.html" class="btn-signup">Sign up</a>
+                `;
+            }
+        }
+
+        // ---------- LOGOUT ----------
+        window.logout = function() {
+            localStorage.removeItem('baggypro_current_user');
+            updateUserUI();
+            window.location.href = 'products.html';
+        };
+
+        // Make functions global
+        window.showRemoveConfirmation = showRemoveConfirmation;
+        window.closeRemoveModal = closeRemoveModal;
+        window.confirmRemoveItem = confirmRemoveItem;
+        window.clearCart = clearCart;
+        window.processPayment = processPayment;
+
+        // ---------- ON PAGE LOAD ----------
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update UI
+            updateUserUI();
+            
+            // Load cart items
+            loadCartItems();
+            
+            // Initialize payment listeners
+            initPaymentListeners();
+
+            // Auto-fill user details if logged in
+            if (isUserLoggedIn()) {
+                autoFillUserDetails();
+            }
+
+            // Generate QR code
+            setTimeout(() => generateQRCode(), 200);
+
+            // Clear field errors on input
+            document.querySelectorAll('input, textarea').forEach(el => {
+                el.addEventListener('input', function() {
+                    this.classList.remove('field-error');
+                    const errId = this.id + 'Error';
+                    const errEl = document.getElementById(errId);
+                    if (errEl) errEl.classList.remove('show');
+                });
             });
+
+            // Close modal on outside click
+            const modal = document.getElementById('authModal');
+            if (modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) this.classList.remove('active');
+                });
+            }
+            
+            const removeModal = document.getElementById('removeConfirmModal');
+            if (removeModal) {
+                removeModal.addEventListener('click', function(e) {
+                    if (e.target === this) closeRemoveModal();
+                });
+            }
+            
+            // Check if mailer is loaded
+            if (typeof BaggyProMailer === 'undefined') {
+                console.warn('BaggyProMailer not loaded. Email notifications will be unavailable.');
+            }
         });
     </script>
 </body>

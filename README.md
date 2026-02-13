@@ -1,4 +1,4 @@
-# ABC Bags E-commerce Website
+# BaggyPro E-commerce Website
 
 A simplified 4-click checkout e-commerce website for custom bags.
 

@@ -1,95 +1,92 @@
-// auth.js
-class Auth {
-    constructor() {
-        this.users = JSON.parse(localStorage.getItem('users')) || [];
-        this.currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
-    }
+// ==================== BAGGYPRO AUTHENTICATION SYSTEM ====================
+// Include this file in ALL pages to share login state
 
-    // Sign up new user
-    signup(username, email, password) {
-        // Check if user already exists
-        const existingUser = this.users.find(user => 
-            user.email === email || user.username === username
-        );
-        
-        if (existingUser) {
-            return {
-                success: false,
-                message: 'User already exists with this email or username'
-            };
-        }
-
-        // Create new user
-        const newUser = {
-            id: Date.now(),
-            username,
-            email,
-            password, // In real app, hash this password
-            createdAt: new Date().toISOString()
-        };
-
-        // Add to users array
-        this.users.push(newUser);
-        
-        // Save to localStorage
-        localStorage.setItem('users', JSON.stringify(this.users));
-        
-        // Auto login after signup
-        this.login(email, password);
-        
-        return {
-            success: true,
-            user: newUser
-        };
-    }
-
-    // Login user
-    login(email, password) {
-        const user = this.users.find(user => 
-            user.email === email && user.password === password
-        );
-
-        if (user) {
-            this.currentUser = user;
-            localStorage.setItem('currentUser', JSON.stringify(user));
-            
-            // Set login flag
-            localStorage.setItem('isLoggedIn', 'true');
-            
-            return {
-                success: true,
-                user
-            };
-        }
-
-        return {
-            success: false,
-            message: 'Invalid email or password'
-        };
-    }
-
-    // Logout user
-    logout() {
-        this.currentUser = null;
-        localStorage.removeItem('currentUser');
-        localStorage.setItem('isLoggedIn', 'false');
-        
-        return {
-            success: true,
-            message: 'Logged out successfully'
-        };
-    }
-
-    // Check if user is logged in
-    isAuthenticated() {
-        return this.currentUser !== null;
-    }
-
+// User Storage Functions
+const BaggyProAuth = {
     // Get current user
     getCurrentUser() {
-        return this.currentUser;
-    }
-}
+        const user = localStorage.getItem('baggypro_current_user');
+        return user ? JSON.parse(user) : null;
+    },
 
-// Export singleton instance
-const auth = new Auth();
+    // Check if logged in
+    isLoggedIn() {
+        const user = this.getCurrentUser();
+        return user ? user.isLoggedIn : false;
+    },
+
+    // Get user full name
+    getUserName() {
+        const user = this.getCurrentUser();
+        return user ? `${user.firstName} ${user.lastName}` : 'Guest';
+    },
+
+    // Get user first name
+    getFirstName() {
+        const user = this.getCurrentUser();
+        return user ? user.firstName : 'Guest';
+    },
+
+    // Get user email
+    getUserEmail() {
+        const user = this.getCurrentUser();
+        return user ? user.email : null;
+    },
+
+    // Logout
+    logout() {
+        localStorage.removeItem('baggypro_current_user');
+        window.location.reload();
+    },
+
+    // Update UI for all pages
+    updateNavigation() {
+        const userSection = document.getElementById('userSection');
+        if (!userSection) return;
+
+        const currentUser = this.getCurrentUser();
+        
+        if (currentUser && currentUser.isLoggedIn) {
+            userSection.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <span style="background: #f1ebe6; padding: 0.4rem 1.2rem; border-radius: 30px; font-weight: 500;">
+                        <i class="fas fa-user" style="color: #b76e4b;"></i> 
+                        ${currentUser.firstName} ${currentUser.lastName}
+                    </span>
+                    <a href="#" onclick="BaggyProAuth.logout()" style="color: #b76e4b; font-weight: 600;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            `;
+        } else {
+            userSection.innerHTML = `
+                <a href="login.html" class="btn-login"><i class="fas fa-user"></i> Log in</a>
+                <a href="login.html" class="btn-signup">Sign up</a>
+            `;
+        }
+    },
+
+    // Update cart count
+    updateCartCount() {
+        const cartCount = document.getElementById('cart-count');
+        if (cartCount) {
+            const cart = JSON.parse(localStorage.getItem('baggypro_cart')) || [];
+            cartCount.innerText = cart.length;
+        }
+    },
+
+    // Initialize auth on page load
+    init() {
+        document.addEventListener('DOMContentLoaded', () => {
+            this.updateNavigation();
+            this.updateCartCount();
+        });
+    }
+};
+
+// Initialize when script loads
+BaggyProAuth.init();
+
+// Make globally available
+window.BaggyProAuth = BaggyProAuth;
+window.logout = () => BaggyProAuth.logout();
